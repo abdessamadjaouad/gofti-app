@@ -10,6 +10,8 @@ DEMO_PATH = ROOT / "data/demo/gofti.sqlite"
 
 
 def build_demo(destination: Path):
+    """Build into a temporary file beside the destination. Apply the schema and demo
+    rows there, then replace the previous snapshot only after the build succeeds."""
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Replace the previous demo only after the new file is complete and closed.
     with TemporaryDirectory(dir=destination.parent) as temp:

@@ -11,12 +11,13 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-it('EF-04 and EF-07 restore the original basket and saved estimate', () => {
+it.each([undefined, null, '/images/carottes-demo.webp'])('EF-04 and EF-07 restore baskets with photo value %s', imageUrl => {
   const basket = {
     city: { id: 1, name: 'Casablanca', reference_year: 2024 },
     source: 'Prix fictifs',
     lines: [{ id: 1, name: 'Carottes', unit: 'g' as const, quantity: 500, reference_quantity: 1000,
-      price_milli_mad: 12000, reference_period: 2024 }],
+      price_milli_mad: 12000, reference_period: 2024,
+      ...(imageUrl !== undefined ? { image_url: imageUrl } : {}) }],
   }
   const household: Household = {
     ...emptyHousehold, cityId: 1, basket,

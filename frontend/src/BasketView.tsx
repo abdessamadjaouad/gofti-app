@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { displayUnit, lineCents, money, parseQuantity, quantityText, summarize, type Basket, type BasketLine, type Estimate } from './basket'
+import { displayUnit, parseQuantity, quantityText, summarize, type Basket, type BasketLine } from './basket'
+import { BasketDetails } from './BasketDetails'
 
 interface BasketProps {
   basket: Basket | null
   update: (id: number, quantity: number) => void
   remove: (id: number) => void
+  clear: () => void
   save: () => void
+  busy: boolean
+  refresh?: () => void
 }
 
+// Keep the text the user is typing separate from the number stored in the basket. See
+// parseQuantity() in basket.ts for accepted input and unit conversion.
 function QuantityEditor({ line, update, close }: { line: BasketLine; update: BasketProps['update']; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [text, setText] = useState(quantityText(line.quantity, line.unit))
@@ -25,43 +31,23 @@ function QuantityEditor({ line, update, close }: { line: BasketLine; update: Bas
   </dialog>
 }
 
-function LineAmount({ line }: { line: BasketLine }) {
-  const cents = lineCents(line)
-  return cents === null ? <span class="missing">Prix indisponible</span> : <strong>{money(cents)}</strong>
-}
-
-export function BasketView({ basket, update, remove, save }: BasketProps) {
+// Render the basket passed in from App and report edits through callbacks. Look in
+// main.tsx for the functions that save those changes.
+export function BasketView({ basket, update, remove, clear, save, busy, refresh }: BasketProps) {
   const [editing, setEditing] = useState<BasketLine | null>(null)
   if (!basket?.lines.length) return <><h1>Mon panier</h1><p>Votre panier est vide.</p><a class="text-link" href="#accueil">Choisir un produit</a></>
   const { subtotal, complete } = summarize(basket.lines)
   return <>
-    <h1>Mon panier</h1><p>{basket.city.name} · Référence {basket.city.reference_year}</p>
+    <h1>Mon panier</h1>
+    <p>{basket.city.name} · Référence {basket.city.reference_year}</p>
     <small>{basket.source}</small>
-    <ul>{basket.lines.map(line => <li class="panel" key={line.id}>
-      <div class="row"><strong>{line.name}</strong><LineAmount line={line} /></div>
-      <p>{quantityText(line.quantity, line.unit)} {displayUnit(line.unit)}</p>
-      <div class="actions"><button class="secondary" onClick={() => setEditing(line)} aria-label={'Modifier la quantité de ' + line.name}>Modifier</button>
-        <button class="text-button" onClick={() => remove(line.id)} aria-label={'Retirer ' + line.name}>Retirer</button></div>
-    </li>)}</ul>
-    {!complete && <p class="notice">Estimation incomplète. Un ou plusieurs prix sont indisponibles.</p>}
-    <div class="total"><span>{complete ? 'Total estimé' : 'Sous-total connu'}</span><strong>{money(subtotal)}</strong></div>
-    <button class="primary-wide" onClick={save}>Enregistrer l’estimation</button>
+    <BasketDetails basket={basket} subtotal={subtotal} complete={complete} lineActions={line => <>
+      <button class="secondary" disabled={busy} onClick={() => setEditing(line)} aria-label={'Modifier la quantité de ' + line.name}>Modifier</button>
+      <button class="text-button" disabled={busy} onClick={() => remove(line.id)} aria-label={'Retirer ' + line.name}>Retirer</button>
+    </>} />
+    <button class="primary-wide" disabled={busy} onClick={save}>Enregistrer l’estimation</button>
+    {refresh && <button class="text-button" disabled={busy} onClick={refresh}>Actualiser les prix</button>}
+    <button class="text-button" disabled={busy} onClick={clear}>Vider le panier</button>
     {editing && <QuantityEditor line={editing} close={() => setEditing(null)} update={update} />}
-  </>
-}
-
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
-export function History({ estimates }: { estimates: Estimate[] }) {
-  return <><h1>Historique</h1>
-    {!estimates.length && <p>Vos estimations enregistrées apparaîtront ici.</p>}
-    {estimates.map((estimate, index) => <details class="panel" key={estimate.savedAt + index}>
-      <summary><strong>{estimate.basket.city.name} · {money(BigInt(estimate.subtotalCents))}</strong>
-        <small>{estimate.complete ? 'Total estimé' : 'Sous-total connu · estimation incomplète'}</small>
-        <small>{dateFormat.format(new Date(estimate.savedAt))}</small></summary>
-      <p>Référence {estimate.basket.city.reference_year} · {estimate.basket.source}</p>
-      <ul>{estimate.basket.lines.map(line => <li class="history-line" key={line.id}>
-        <span>{line.name} · {quantityText(line.quantity, line.unit)} {displayUnit(line.unit)}</span><LineAmount line={line} />
-      </li>)}</ul>
-    </details>)}
   </>
 }

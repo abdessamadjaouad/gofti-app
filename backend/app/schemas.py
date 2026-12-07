@@ -10,6 +10,11 @@ class City(BaseModel):
     reference_year: int
 
 
+class Category(BaseModel):
+    id: int
+    name: str
+
+
 class Publication(BaseModel):
     schema_version: str
     dataset_version: str
@@ -28,3 +33,9 @@ class Product(BaseModel):
     currency: Literal["MAD"] = "MAD"
     reference_period: int
     image_url: str | None = None
+
+
+class ProductLookup(BaseModel):
+    city: City
+    products: list[Product]
+    publication: Publication

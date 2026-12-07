@@ -1,67 +1,108 @@
 import { useEffect, useState } from 'preact/hooks'
-import { searchProducts, type City, type Product } from './api'
+import { catalogPageSize, searchProducts, type Category, type Product } from './api'
 import { displayUnit, lineCents, money, quantityText } from './basket'
 import { Icon } from './Icon'
-
-export function ProductPhoto({ product }: { product: Product }) {
-  const [failed, setFailed] = useState(false)
-  return product.image_url && !failed
-    ? <img class="thumb" src={product.image_url} width="72" height="72" alt={product.name} loading="lazy" onError={() => setFailed(true)} />
-    : <span class="thumb fallback" aria-label="Photo indisponible"><Icon name="basket" /></span>
-}
+import { ProductPhoto } from './ProductPhoto'
 
 interface Props {
-  city: City
-  cities: City[]
-  canChangeCity: boolean
-  selectCity: (id: number) => void
+  cityId: number
+  categories: Category[]
+  busy: boolean
   add: (product: Product) => void
 }
-export function Catalog({ city, cities, canChangeCity, selectCity, add }: Props) {
+
+interface CatalogResult {
+  key: string
+  items: Product[]
+  hasMore: boolean
+  settledPage: number
+  settledAttempt: number
+  failed: boolean
+}
+
+// Keep search state here because only the catalog uses it. Wait briefly after typing,
+// and cancel obsolete requests so older results cannot replace newer ones.
+export function Catalog({ cityId, categories, busy, add }: Props) {
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
+  const [page, setPage] = useState(0)
   const [attempt, setAttempt] = useState(0)
-  const [result, setResult] = useState<{ items?: Product[]; failed?: boolean }>({})
+  const searchKey = JSON.stringify([cityId, query, category])
+  const [result, setResult] = useState<CatalogResult>()
   useEffect(() => {
     const controller = new AbortController()
-    setResult({})
+    // Keep the loaded rows while fetching or retrying the next batch. The
+    // lookahead item tells us there's another batch, so don't display it yet.
     const timer = setTimeout(() => {
-      searchProducts(city.id, query, controller.signal).then(
-        items => { if (!controller.signal.aborted) setResult({ items }) },
-        () => { if (!controller.signal.aborted) setResult({ failed: true }) },
+      searchProducts(cityId, query, category, page, controller.signal).then(
+        batch => {
+          if (controller.signal.aborted) return
+          setResult(previous => {
+            const earlier = page > 0 && previous?.key === searchKey ? previous.items : []
+            const visibleIds = new Set(earlier.map(product => product.id))
+            const newItems = batch.slice(0, catalogPageSize).filter(product => !visibleIds.has(product.id))
+            return {
+              key: searchKey, items: [...earlier, ...newItems],
+              hasMore: batch.length > catalogPageSize, settledPage: page, settledAttempt: attempt, failed: false,
+            }
+          })
+        },
+        () => {
+          if (controller.signal.aborted) return
+          setResult(previous => ({
+            key: searchKey, items: page > 0 && previous?.key === searchKey ? previous.items : [],
+            hasMore: false, settledPage: page, settledAttempt: attempt, failed: true,
+          }))
+        },
       )
-    }, query ? 250 : 0)
+    }, page === 0 && query ? 250 : 0)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [city.id, query, attempt])
+  }, [cityId, query, category, page, searchKey, attempt])
+  // Hide old results as soon as filters change, before the new request returns.
+  const current = result?.key === searchKey ? result : undefined
+  const loading = current?.settledPage !== page || current?.settledAttempt !== attempt
+
+  // Reset the batch offset whenever the shopper starts a different search.
+  function resetPages() {
+    setPage(0)
+    setResult(undefined)
+  }
 
   return <>
-    <div class="city-field">
-      <Icon name="pin" />
-      {cities.length === 1 ? <strong>{city.name}</strong> :
-        <select aria-label="Ville" value={city.id} disabled={!canChangeCity} onChange={e => selectCity(Number(e.currentTarget.value))}>
-          {cities.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>}
-      <small>Référence {city.reference_year}</small>
-    </div>
     <label class="search"><Icon name="search" /><input type="search" aria-label="Rechercher un produit"
       placeholder="Rechercher un produit…" value={query} maxLength={200}
-      onInput={e => setQuery(e.currentTarget.value)} /></label>
+      onInput={e => { resetPages(); setQuery(e.currentTarget.value) }} /></label>
+    <label class="field">
+      <span>Catégorie</span>
+      <select value={category} onChange={e => { resetPages(); setCategory(e.currentTarget.value) }}>
+        <option value="">Toutes les catégories</option>
+        {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </select>
+    </label>
     <h2>Produits</h2>
-    <div aria-live="polite">
-      {result.failed ? <><p>Le catalogue est indisponible.</p><button onClick={() => setAttempt(attempt + 1)}>Réessayer</button></>
-        : !result.items ? <p>Chargement des produits…</p>
-        : !result.items.length ? <p>Aucun produit trouvé.</p>
-        : <ul class="products">{result.items.map(product => {
+    {current?.items.length ? <ul class="products">{current.items.map(product => {
           const quantity = product.reference_quantity
           const price = quantity === null ? null : lineCents({ ...product, quantity })
           return <li key={product.id} class="product">
-            <ProductPhoto product={product} />
+            <ProductPhoto name={product.name} url={product.image_url} />
             <div class="product-copy"><small>{product.category}</small><strong>{product.name}</strong>
               {price === null || quantity === null ? <span class="missing">Prix indisponible</span> :
                 <span class="price">{money(price)} <small>/ {quantityText(quantity, product.unit)} {displayUnit(product.unit)}</small></span>}
             </div>
-            <button class="add" aria-label={'Ajouter ' + product.name} onClick={() => add(product)}><Icon name="plus" /></button>
+            <button class="add" disabled={busy} aria-label={'Ajouter ' + product.name} onClick={() => add(product)}><Icon name="plus" /></button>
           </li>
-        })}</ul>}
+    })}</ul> : null}
+    <div class="catalog-more">
+      <div role="status">
+        {loading ? (page > 0 ? 'Chargement de la suite…' : 'Chargement des produits…')
+          : current?.failed ? (page > 0 ? 'Impossible de charger la suite du catalogue.' : 'Le catalogue est indisponible.')
+          : !current?.items.length ? 'Aucun produit trouvé.'
+          : page > 0 ? current.items.length + ' produits affichés' : ''}
+      </div>
+      {!loading && current?.failed && <button class="secondary" onClick={() => setAttempt(attempt + 1)}>Réessayer</button>}
+      {current?.hasMore && <button class="secondary" disabled={loading} onClick={() => setPage(page + 1)}>
+        Voir plus <Icon name="plus" />
+      </button>}
     </div>
   </>
 }

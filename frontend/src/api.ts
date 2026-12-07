@@ -17,25 +17,65 @@ export interface Product {
   image_url: string | null
 }
 
-export function searchProducts(city: number, query: string, signal: AbortSignal) {
-  const params = new URLSearchParams({ city_id: String(city), q: query })
+export interface Category {
+  id: number
+  name: string
+}
+
+export const catalogPageSize = 12
+
+// Encode search terms as URL parameters so spaces and special characters survive the
+// trip to FastAPI. Ask for one extra item to tell whether there's another page.
+export function searchProducts(city: number, query: string, category: string, page: number, signal: AbortSignal) {
+  const params = new URLSearchParams({
+    city_id: String(city), q: query, limit: String(catalogPageSize + 1),
+    offset: String(page * catalogPageSize),
+  })
+  if (category) params.set('category_id', category)
   return getJson<Product[]>('/api/v1/products?' + params, signal)
 }
 
-interface Publication {
+export interface Publication {
   source: string
+  publication_date: string
+  dataset_version: string
 }
 
+interface ProductLookup { city: City; products: Product[]; publication: Publication }
+
+// A basket can span several pages. Request only its product IDs, in bounded batches,
+// and keep quantities and saved estimates on the device.
+export async function lookupProducts(city: number, ids: number[], signal: AbortSignal): Promise<ProductLookup> {
+  let lookup: ProductLookup | undefined
+  for (let offset = 0; offset < ids.length; offset += 100) {
+    const params = new URLSearchParams({ city_id: String(city) })
+    ids.slice(offset, offset + 100).forEach(id => params.append('product_id', String(id)))
+    const batch = await getJson<ProductLookup>('/api/v1/products/lookup?' + params, signal)
+    if (lookup && (lookup.publication.dataset_version !== batch.publication.dataset_version
+      || lookup.city.reference_year !== batch.city.reference_year)) {
+      throw new Error('The snapshot changed during lookup')
+    }
+    if (lookup) lookup.products.push(...batch.products)
+    else lookup = batch
+  }
+  if (!lookup) throw new Error('Product lookup needs at least one ID')
+  return lookup
+}
+
+// fetch resolves even for an HTTP error. Check the status here so callers can handle
+// failures uniformly. The TypeScript type describes the expected JSON shape.
 async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(path, { signal })
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return response.json()
 }
 
+// These independent requests can run together. They feed the catalog and settings.
 export async function loadCoverage(signal: AbortSignal) {
-  const [cities, publication] = await Promise.all([
+  const [cities, categories, publication] = await Promise.all([
     getJson<City[]>('/api/v1/cities', signal),
+    getJson<Category[]>('/api/v1/categories', signal),
     getJson<Publication>('/api/v1/metadata', signal),
   ])
-  return { cities, source: publication.source }
+  return { cities, categories, publication }
 }

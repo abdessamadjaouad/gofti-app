@@ -1,11 +1,14 @@
 import type { Basket, BasketLine, Estimate } from './basket'
 
 const key = 'gofti.household.v1'
+export type Theme = 'system' | 'light' | 'dark'
+
 export interface Household {
   version: 1
   cityId: number | null
   basket: Basket | null
   history: Estimate[]
+  theme?: Theme
 }
 export const emptyHousehold: Household = { version: 1, cityId: null, basket: null, history: [] }
 
@@ -25,6 +28,7 @@ function validLine(line: unknown): line is BasketLine {
   return record(line) && integer(line.id, 1) && typeof line.name === 'string'
     && ['g', 'ml', 'piece'].includes(String(line.unit)) && integer(line.quantity, 1)
     && integer(line.reference_period, 1)
+    && (line.image_url == null || typeof line.image_url === 'string')
     && (line.reference_quantity === null || integer(line.reference_quantity, 1))
     && (line.price_milli_mad === null || (integer(line.price_milli_mad, 0) && line.reference_quantity !== null))
 }
@@ -33,7 +37,9 @@ function validLine(line: unknown): line is BasketLine {
 function validBasket(value: unknown): value is Basket {
   return record(value) && record(value.city) && integer(value.city.id, 1)
     && typeof value.city.name === 'string' && integer(value.city.reference_year, 1)
-    && typeof value.source === 'string' && Array.isArray(value.lines) && value.lines.every(validLine)
+    && typeof value.source === 'string'
+    && (value.datasetVersion === undefined || typeof value.datasetVersion === 'string')
+    && Array.isArray(value.lines) && value.lines.every(validLine)
 }
 // Check the saved date and decimal string before History formats the date or converts
 // the amount to BigInt.
@@ -51,7 +57,9 @@ export function restoreHousehold(): Household {
   if (record(value) && value.version === 1 && (value.cityId === null || integer(value.cityId, 1))
     && (value.basket === null || validBasket(value.basket)) && Array.isArray(value.history)
     && value.history.every(validEstimate)) {
-    return { version: 1, cityId: value.cityId, basket: value.basket, history: value.history }
+    // Older records have no theme. Ignore an invalid preference and keep the basket.
+    const theme = value.theme === 'light' || value.theme === 'dark' || value.theme === 'system' ? value.theme : undefined
+    return { version: 1, cityId: value.cityId, basket: value.basket, history: value.history, ...(theme && { theme }) }
   }
   throw new Error('Invalid saved household')
 }

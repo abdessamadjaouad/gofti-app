@@ -1,8 +1,12 @@
 import type { City, Product } from './api'
 
 export type Unit = 'g' | 'ml' | 'piece'
-export type BasketLine = Pick<Product, 'id' | 'name' | 'unit' | 'reference_quantity' | 'price_milli_mad' | 'reference_period'> & { quantity: number }
-export interface Basket { city: City; source: string; lines: BasketLine[] }
+export type BasketLine = Pick<Product, 'id' | 'name' | 'unit' | 'reference_quantity' | 'price_milli_mad' | 'reference_period'> & {
+  quantity: number
+  // Optional because baskets saved before photos were added still need to open.
+  image_url?: Product['image_url']
+}
+export interface Basket { city: City; source: string; lines: BasketLine[]; datasetVersion?: string }
 export interface Estimate { savedAt: string; basket: Basket; subtotalCents: string; complete: boolean }
 
 // Keep storage units stable while showing familiar shopping units in the UI. Grams
@@ -56,6 +60,24 @@ export function summarize(lines: BasketLine[]) {
   return { subtotal, complete }
 }
 
+// Keep the requested quantities when changing cities or reusing an estimate.
+// If an ID disappeared or its unit changed, its old quantity has no safe new price.
+export function repriceBasket(previous: Basket, city: City, source: string, datasetVersion: string, products: Product[]): Basket {
+  const byId = new Map(products.map(product => [product.id, product]))
+  const lines = previous.lines.map(line => {
+    const product = byId.get(line.id)
+    if (!product || product.unit !== line.unit) {
+      return { ...line, price_milli_mad: null, reference_quantity: null, reference_period: city.reference_year }
+    }
+    return {
+      ...line, name: product.name, image_url: product.image_url,
+      reference_quantity: product.reference_quantity, price_milli_mad: product.price_milli_mad,
+      reference_period: product.reference_period,
+    }
+  })
+  return { city, source, datasetVersion, lines }
+}
+
 const integerFormat = new Intl.NumberFormat('fr-FR')
 // Format centimes as MAD with two digits after the comma. Splitting whole and
 // fractional parts keeps the formatter from having to round again.
@@ -71,10 +93,18 @@ export function addProduct(basket: Basket, product: Product): Basket {
   if (existing) {
     const quantity = existing.quantity + step
     if (!Number.isSafeInteger(quantity)) throw new RangeError('Quantity exceeds safe integer precision')
-    return { ...basket, lines: basket.lines.map(line => line.id === product.id ? { ...line, quantity } : line) }
+    return {
+      ...basket,
+      lines: basket.lines.map(line => line.id === product.id
+        ? { ...line, quantity, image_url: product.image_url ?? line.image_url }
+        : line),
+    }
   }
-  const { id, name, unit, reference_quantity, reference_period, price_milli_mad } = product
-  return { ...basket, lines: [...basket.lines, { id, name, unit, reference_quantity, reference_period, price_milli_mad, quantity: step }] }
+  const { id, name, unit, reference_quantity, reference_period, price_milli_mad, image_url } = product
+  return {
+    ...basket,
+    lines: [...basket.lines, { id, name, unit, reference_quantity, reference_period, price_milli_mad, image_url, quantity: step }],
+  }
 }
 
 // Save a copy of the basket so history can stand on its own. Store the total as a
