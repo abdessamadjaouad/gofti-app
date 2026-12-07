@@ -1,0 +1,20 @@
+{
+  "purpose": "Source observations for DATA-01 contract review",
+  "source": {
+    "publisher": "Haut-Commissariat au Plan",
+    "publication_year": 2025,
+    "table": "17-21",
+    "workbook": "extract/raw_data/2025_17.Indice des prix_AS  2025.xlsx",
+    "worksheet": "t 21",
+    "extract": "extract/out_data/2025/special/prix_produits.parquet",
+    "repository_revision": "638db86"
+  },
+  "city": "Casablanca",
+  "observation_year": 2024,
+  "currency": "MAD",
+  "observations": [
+    {"product": "Carottes", "variant": "Muscates", "source_unit": "Kg", "price": 7.201, "price_cell": "C36"},
+    {"product": "Pain", "variant": "Rond de blé dur", "source_unit": "Unité", "price": 1.625, "price_cell": "C92"},
+    {"product": "Lait frais", "variant": "Pasteurisé", "source_unit": "1/2 L", "price": 4.000, "price_cell": "C106"}
+  ]
+}

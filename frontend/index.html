@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#166534">
+    <link rel="icon" type="image/svg+xml" href="/gofti-logo-gofa.svg">
+    <title>Gofti · Mon panier de courses</title>
+  </head>
+  <body>
+    <p id="local-file" hidden><a href="http://127.0.0.1:5173/">Ouvrir Gofti sur le serveur local</a></p>
+    <script>if (location.protocol === 'file:') document.getElementById('local-file').hidden = false</script>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
