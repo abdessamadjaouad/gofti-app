@@ -1,0 +1,12 @@
+.git
+.agents
+.aws
+.codex
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+data
+brag-output
+.env*

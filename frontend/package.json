@@ -8,7 +8,7 @@
     "dev": "vite",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && vite build"
+    "build": "npm run typecheck && vite build && node scripts/build-worker.mjs"
   },
   "dependencies": { "preact": "^10.26.0" },
   "devDependencies": {
