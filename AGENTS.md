@@ -11,6 +11,12 @@ Keep ETL work in the separate data repository. FastAPI reads a validated
 SQLite snapshot read-only. Keep baskets and history in the browser.
 Write code and technical documentation in English and the UI in French.
 
+Gofti is also a teaching project. Add a short, friendly comment or docstring
+to each named function. Explain why it exists, what assumptions or tradeoffs
+matter, and where to follow the call when that helps a beginner. Explain
+important decisions near the code that makes them. Remove unused code unless
+it supports a specific planned feature, then explain that link in a comment.
+
 contracts/snapshot.draft.sql is a discussion draft for DATA-01. Both engineers
 must agree on the contract before production integration. Test with clearly
 labeled synthetic fixtures. Never use consumer price indices as MAD prices.

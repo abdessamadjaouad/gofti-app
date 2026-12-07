@@ -1,6 +1,6 @@
 # Gofti development guide
 
-Use this guide to run the Casablanca demo locally, verify your setup, or give
+Use this guide to run the fictional catalog locally, verify your setup, or give
 the setup task to a coding agent. The [project plan](PROJECT_PLAN.md) tracks the
 work and the [specification](SPECIFICATION.md) defines the requirements. Read
 [AGENTS.md](AGENTS.md) before changing code.
@@ -44,8 +44,11 @@ uv run --project backend --locked python backend/demo/create_snapshot.py
 ```
 
 The last command creates `data/demo/gofti.sqlite`. Run it again to rebuild
-that synthetic database. It supplies Casablanca with a fictional carrot price
-of 12 MAD/kg and an unavailable tomato price. The file is ignored by Git.
+that synthetic database. It contains five cities and 18 products. Product
+names and variants come from the 2025 HCP Table 17-21 for Casablanca. All
+demo prices and city differences are fictional. Every demo product has a
+price in each city. Casablanca has 12 MAD/kg carrots and 8 MAD/kg tomatoes.
+The file is ignored by Git.
 The [source sample](contracts/examples/casablanca-2024.source-sample.json) and
 [draft publication schema](contracts/snapshot.draft.sql) are for review of the
 production data contract. The demo runs independently of the ETL.
@@ -84,7 +87,55 @@ Save the estimate, reload, and verify it in **Historique**. Use the same URL
 and browser when checking saved data. Stop the servers with Ctrl+C in each
 terminal when you finish.
 
+For that example, choose **Casablanca** first. Then change the city to **Rabat**
+from **Accueil** with the basket still filled. Expect **6,48 MAD** for the
+same quantity. Reusing the saved estimate should open an active basket at the
+Rabat price and preserve the original **6,00 MAD** in history.
+
+## Preview the built app and offline mode
+
+Run the following from the repository root after creating the demo snapshot.
+FastAPI serves the API and static files together. Port 4173 keeps the installed
+service worker and local storage separate from the Vite development site.
+
+```sh
+npm --prefix frontend run build
+GOFTI_WEB_DIST="$PWD/frontend/dist" GOFTI_SNAPSHOT="$PWD/data/demo/gofti.sqlite" \
+  uv run --project backend --locked uvicorn app.main:app --app-dir backend --port 4173
+```
+
+Open [the production preview](http://127.0.0.1:4173/), add a product, and save
+an estimate. After the initial online visit, go offline and reload. Check
+that the basket, its saved prices and history reopen. Search and price refresh
+require a connection. Browser storage belongs to each address and port.
+
+## Build the release container
+
+The image includes the compiled app and API. Configure a snapshot explicitly.
+The following example uses the fictional local database and binds only to
+loopback. For the real pilot, supply the validated snapshot and put HTTPS in
+front of the app.
+
+```sh
+docker build -t gofti:preview .
+docker run --rm --publish 127.0.0.1:4173:8000 \
+  --mount "type=bind,source=$PWD/data/demo,target=/data,readonly" \
+  --env GOFTI_SNAPSHOT=/data/gofti.sqlite gofti:preview
+```
+
+Before a real release, approve the snapshot contract with the data engineer.
+Validate the new file separately, check HCP sample prices against the API and
+keep the previous release available. Switch the configured snapshot and verify
+the health check and a known product before sending users to the new release.
+
 ## Run the checks
+
+To learn the code, start with `lineCents()` in [basket.ts](frontend/src/basket.ts)
+and its [half-kilo test](frontend/tests/basket.test.ts). Then follow the search
+from [Catalog.tsx](frontend/src/Catalog.tsx) to [api.ts](frontend/src/api.ts),
+[main.py](backend/app/main.py), and [database.py](backend/app/database.py).
+Finally, start at `save()` in [main.tsx](frontend/src/main.tsx) and follow the
+estimate into [storage.ts](frontend/src/storage.ts).
 
 ```sh
 uv run --project backend --locked pytest backend/tests

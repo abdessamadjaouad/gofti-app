@@ -10,11 +10,11 @@
 - Before starting work, pick a milestone below and name the behavior and requirement IDs in the task. When a milestone passes, check it off and add a link beside it to the merged change and test or release evidence. Record outstanding failures. A checkbox means the exit check passed.
 - If code, a fixture or a proposal disagrees with the specification, record the discrepancy here before relying on it. For an approved change, update the affected spec, contract version, tests and this plan together. Keep the spec synchronized across the two repos and reference the same approved contract version in both.
 
-**Current state.** The development app loads the synthetic Casablanca catalog through FastAPI. A user can search for products, estimate a basket and reopen it and saved estimates in the same browser. See [local setup](DEVELOPMENT.md#start-the-app). Both engineers still need to review the [three verified HCP observations](contracts/examples/casablanca-2024.source-sample.json) against the [draft SQLite schema](contracts/snapshot.draft.sql). The ETL repo extracts the 2020–2025 HCP workbooks. Casablanca retail prices with units come from Table 17-21.
+**Current state.** FastAPI serves the demo catalog with fictional prices for 18 products in five cities. A user can search for products, estimate a basket and reopen it and saved estimates in the same browser. See [local setup](DEVELOPMENT.md#start-the-app). Both engineers still need to review the [three verified HCP observations](contracts/examples/casablanca-2024.source-sample.json) against the [draft SQLite schema](contracts/snapshot.draft.sql). The ETL repo extracts the 2020–2025 HCP workbooks. Casablanca retail prices with units come from Table 17-21.
 
 ## Design references
 
-Use the supplied [Gofti logo](frontend/public/gofti-logo-gofa.svg) for app branding. Open the [HTML prototype](design/Gofti.html) in a browser to review the proposed layout and interactions. Follow specification §3 for French UI text, accessibility, product photography and offline behavior. Use clearly labeled fixtures for any sample catalog or prices during implementation.
+Use the approved [Gofti wordmark and basket](frontend/public/gofti-logo.svg) for the app header. Open the [HTML prototype](design/Gofti.html) in a browser to review the proposed layout and interactions. Follow specification §3 for French UI text, accessibility, product photography and offline behavior. Use clearly labeled fixtures for any sample catalog or prices during implementation.
 
 ## Decisions that affect the build
 
@@ -37,7 +37,7 @@ Meet with the data engineer using a few real Table 17-21 rows. Pick examples tha
 
 In parallel, set up only what the first slice uses. Create a FastAPI backend with Pytest and a Preact/TypeScript/Vite frontend with native CSS and Vitest. Document install, dev, test, type-check and build commands in the README. Run the automated checks in GitHub Actions. Create a tiny, repeatable SQLite fixture in a test or demo location. Label the demo in French and keep fixture loading explicit. Production must never fall back to it.
 
-**Exit check.** From a fresh clone a contributor can run both apps and their checks. The fixture has a known price and an unavailable price. No HCP download or live ETL is required. Open decisions may stay open while fixture-based work proceeds.
+**Exit check.** From a fresh clone a contributor can run both apps and their checks. The demo contains fictional prices for every product and city. The backend tests still exercise an unavailable price in a temporary snapshot. No HCP download or live ETL is required. Open decisions may stay open while fixture-based work proceeds.
 
 ### 1 · [x] Deliver the first basket from screen to storage
 
@@ -53,6 +53,16 @@ Keep quantity validation (RM-01) and arithmetic (RM-02) in plain TypeScript func
 
 ### 2 · [ ] Finish the read-only API and catalog
 
+**Demo verified locally, 2026-12-07.** Category filtering and paging work
+through FastAPI. All 18 demo products resolve to local WebP photos with
+credits. Settings shows the demo source, period and publication date.
+Final OpenAPI examples and agreement on the production API contract are open.
+
+**UX review, 2026-12-07.** The catalog's **Voir plus** control adds the next
+batch below the existing items. Changing search or category starts a fresh
+list. The demo has all 90 fictional city/product prices. Production
+unavailable prices still display as unavailable and remain covered by tests.
+
 - Complete the GET routes for `/health`, `/api/v1/cities`, `/api/v1/categories`, `/api/v1/products` and `/api/v1/metadata`. Keep routes, Pydantic schemas and SQL access separate. Return the fields in specification §6.3, including reference quantity, MAD, period and a nullable price.
 - Validate city, category and paging inputs. Use a default limit of 20 and the agreed bounds. Sort deterministically across pages. Return an empty list for valid searches with no matches. Publish response and error examples through OpenAPI.
 - On **Accueil**, persist the chosen city, paginate, filter by category and debounce search by 250 ms. Cancel obsolete requests. Render loading, empty, unavailable and error states. Use the prototype, palette, basket logo and locally hosted Inter from specification §3.
@@ -62,6 +72,30 @@ Keep quantity validation (RM-01) and arithmetic (RM-02) in plain TypeScript func
 
 ### 3 · [ ] Finish basket, city changes and history
 
+**Basket and history display verified locally, 2026-12-07.** The active basket
+and read-only estimate details share product rows, photos and price status
+(EF-03, EF-04, EF-05, EF-07, RM-05, RM-07). Old saved rows without photo URLs
+show the fallback. Clearing the basket and deleting a saved estimate ask for
+confirmation. Chromium at 320 CSS pixels verified both actions, saved detail
+after reload, the missing-price subtotal and recovery when deleting failed
+to write to browser storage. All 24 frontend tests and the production build
+passed.
+
+**History layout verified locally (EF-07, ENF-03).** At 320 CSS pixels,
+saved cards showed the city, date, product count and stored total or known
+subtotal. A saved incomplete estimate opened with its original subtotal,
+an unavailable-price notice and read-only product rows. Returning restored
+focus to the history heading. All 26 frontend tests and the production build passed.
+
+**Repricing and reuse verified locally, 2026-12-07.** The demo uses
+`GET /api/v1/products/lookup` with `city_id` and repeated `product_id`
+values. Gofti sends product IDs only and receives prices and their publication
+from one snapshot per request. Chromium verified changing a filled basket
+from Casablanca to Rabat, preserving the old city and total after a failed
+lookup, reusing an estimate at current prices, and reopening the original
+estimate unchanged. The production lookup contract and rounding rules
+still need joint approval.
+
 - On **Panier**, add, remove, edit and clear items. Enforce the agreed quantity and rounding rules and show money to two decimals (RM-03). An unavailable price makes the estimate incomplete (RM-05). Label the known subtotal and never substitute zero for an unknown amount.
 - Reprice on city change using the agreed stable-ID lookup (RM-06). Preserve products and quantities. Keep the old city and period attached to any old prices until fresh results arrive. Handle missing products, failed requests and late responses from an earlier city.
 - On **Historique**, save, list, inspect, delete and reuse estimates. Save original quantities, units, reference prices and quantities, city, date, period and total so old estimates remain readable after a new publication. Reuse creates a separate active basket at current prices.
@@ -70,6 +104,16 @@ Keep quantity validation (RM-01) and arithmetic (RM-02) in plain TypeScript func
 **Exit check.** Vitest covers RM-01 through RM-07, including the signed-off rounding examples. In a demo with a second **synthetic** city, switch cities during a failed refresh, then retry. Quantities survive, stale prices are identified, and a previously saved estimate is unchanged after reuse. Covers EF-04–08.
 
 ### 4 · [ ] Make the app usable offline and on small screens
+
+**Local production preview verified, 2026-12-07.** The manifest, icons and
+service worker are part of the build. Chromium reopened the app offline and
+recalculated an existing basket using stored prices. The demo also supports
+system, light and dark appearance with a saved local preference. Physical
+device installation and browser compatibility checks are open.
+
+City and appearance choices share a native dialog with custom styling and
+keyboard dismissal. The dark theme uses a transparent logo variant.
+About and installation details open from separate settings entries.
 
 Keep the four bottom tabs **Accueil**, **Panier**, **Historique** and **Plus**. Add a manifest, icons, standalone display and a service worker that caches what the app needs to open after a successful visit. Show offline status, retain stored price periods, and explain which actions require a connection. Keep standard web access available when installation is unsupported.
 
@@ -84,6 +128,11 @@ The software engineer deploys the candidate separately from the last good file. 
 **Exit check.** Record the dataset version, source rows and comparison results. Demonstrate a successful switch with ETL stopped and a rejected incompatible snapshot with the previous dataset still served. No synthetic product or city is visible in the production path. Covers DATA-01, API-01 and RM-04.
 
 ### 6 · [ ] Release and accept the pilot
+
+**Local container verified, 2026-12-07.** The Docker image served the built
+app, service worker and city lookup from a read-only mounted demo snapshot.
+Hosting, HTTPS, rollback with an approved snapshot and the pilot acceptance
+checks remain open.
 
 Deploy a production build with Docker and GitHub Actions on one server. Serve static assets and the API on the same origin over HTTPS. Enable compression and static asset caching. Keep secrets outside Git and internal errors out of user responses. Verify the API cannot write the snapshot. Document setup, deployment, health checks and rollback.
 

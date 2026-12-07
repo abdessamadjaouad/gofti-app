@@ -8,8 +8,9 @@ Vous pouvez garder vos estimations pour les consulter plus tard.
 
 ▶ [Regarder la vidéo de présentation](brag-output/brag.mp4) · 22 secondes
 
-La version actuelle est une **démo pour Casablanca**. Les prix affichés sont
-fictifs. Le premier lancement avec des données vérifiées est prévu à Casablanca.
+La démo permet d’essayer le catalogue dans cinq villes. Tous les prix affichés
+sont fictifs. Le premier lancement avec des données vérifiées est prévu à
+Casablanca.
 
 ## Préparer ses courses
 
@@ -42,13 +43,23 @@ Touchez **Historique**, puis choisissez une estimation pour revoir les produits
 et quantités enregistrés. Vous les retrouvez en ouvrant Gofti dans le même
 navigateur, sur le même appareil.
 
+**Réutiliser ce panier** remet les articles et quantités dans un panier
+modifiable avec les prix disponibles de la ville choisie. L’estimation
+enregistrée garde ses montants d’origine.
+
 <img src="docs/screenshots/04-retrouver-une-estimation.png" width="360" alt="Dans l’historique, une flèche montre l’onglet Historique et une autre montre l’estimation enregistrée. Le détail affiche un demi-kilo de carottes à 6,00 MAD.">
+
+## Autres options
+
+- Filtrez le catalogue par catégorie et changez de ville pour actualiser les
+  prix du panier en gardant les quantités.
+- Ouvrez **Plus** pour choisir l’apparence claire, sombre ou celle de votre
+  appareil.
+- Installez Gofti sur un navigateur compatible. Après une première visite
+  en ligne, vous pouvez rouvrir votre panier et votre historique sans connexion.
 
 ## La suite
 
-- Trouver plus vite ses produits en parcourant le catalogue par catégorie.
-- Reprendre une liste de courses enregistrée pour préparer son prochain panier.
-- Installer Gofti sur son téléphone et consulter son panier même sans connexion.
 - Utiliser les prix de référence du Haut-Commissariat au Plan pour Casablanca
   après vérification, puis ouvrir l’application à d’autres villes à mesure que
   leurs données sont vérifiées.
