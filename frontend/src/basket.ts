@@ -5,10 +5,14 @@ export type BasketLine = Pick<Product, 'id' | 'name' | 'unit' | 'reference_quant
 export interface Basket { city: City; source: string; lines: BasketLine[] }
 export interface Estimate { savedAt: string; basket: Basket; subtotalCents: string; complete: boolean }
 
+// Keep storage units stable while showing familiar shopping units in the UI. Grams
+// display as kilos and millilitres as litres.
 export function displayUnit(unit: Unit) {
   return { g: 'kg', ml: 'L', piece: 'pièce' }[unit]
 }
 
+// Convert an integer base quantity to display text. Use BigInt so the whole part and
+// remainder stay exact even for large quantities.
 export function quantityText(quantity: number, unit: Unit) {
   const amount = BigInt(quantity)
   if (unit === 'piece') return amount.toString()
@@ -16,6 +20,8 @@ export function quantityText(quantity: number, unit: Unit) {
   return String(amount / 1000n) + (fraction ? ',' + fraction : '')
 }
 
+// Accept a comma or point for weight and volume, then store an integer number of grams
+// or millilitres. Reject decimal pieces and values outside safe integer precision.
 export function parseQuantity(text: string, unit: Unit): number | null {
   const parts = /^(\d{1,16})(?:[,.](\d{1,3}))?$/.exec(text.trim())
   if (!parts || (unit === 'piece' && parts[2])) return null
@@ -24,14 +30,21 @@ export function parseQuantity(text: string, unit: Unit): number | null {
   return Number.isSafeInteger(value) && value > 0 ? value : null
 }
 
+// Calculate the line in centimes using integer arithmetic. Multiply the reference price
+// by the requested quantity and divide by the reference quantity. Return null when the
+// price is unavailable.
 export function lineCents(line: BasketLine): bigint | null {
   if (line.price_milli_mad === null || line.reference_quantity === null) return null
   // Demo policy: round each exact line to the nearest centime, halves upwards.
   const numerator = BigInt(line.price_milli_mad) * BigInt(line.quantity)
+  // The price uses thousandths of a dirham. Divide by 10 to convert to centimes.
   const denominator = 10n * BigInt(line.reference_quantity)
+  // With positive quantities and nonnegative prices, adding one half before truncating rounds ties up.
   return (2n * numerator + denominator) / (2n * denominator)
 }
 
+// Sum the known line amounts and track missing prices separately. The UI uses complete
+// to decide whether that sum can be called a total.
 export function summarize(lines: BasketLine[]) {
   let subtotal = 0n
   let complete = true
@@ -44,10 +57,14 @@ export function summarize(lines: BasketLine[]) {
 }
 
 const integerFormat = new Intl.NumberFormat('fr-FR')
+// Format centimes as MAD with two digits after the comma. Splitting whole and
+// fractional parts keeps the formatter from having to round again.
 export function money(cents: bigint) {
   return integerFormat.format(cents / 100n) + ',' + String(cents % 100n).padStart(2, '0') + ' MAD'
 }
 
+// One tap adds a reference quantity. Match lines by product ID and keep their existing
+// price. For a product without a reference quantity, use one piece, kilo or litre.
 export function addProduct(basket: Basket, product: Product): Basket {
   const step = product.reference_quantity ?? (product.unit === 'piece' ? 1 : 1000)
   const existing = basket.lines.find(line => line.id === product.id)
@@ -60,6 +77,8 @@ export function addProduct(basket: Basket, product: Product): Basket {
   return { ...basket, lines: [...basket.lines, { id, name, unit, reference_quantity, reference_period, price_milli_mad, quantity: step }] }
 }
 
+// Save a copy of the basket so history can stand on its own. Store the total as a
+// string because JSON cannot encode a BigInt directly.
 export function snapshotEstimate(basket: Basket, savedAt: string): Estimate {
   const { subtotal, complete } = summarize(basket.lines)
   return { savedAt, basket: structuredClone(basket), subtotalCents: String(subtotal), complete }
