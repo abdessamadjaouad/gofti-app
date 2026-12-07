@@ -4,6 +4,10 @@
 cherchez des produits, choisissez les quantités et voyez le montant en dirhams.
 Vous pouvez garder vos estimations pour les consulter plus tard.
 
+[![Regarder la présentation de Gofti](brag-output/brag.jpg)](brag-output/brag.mp4)
+
+▶ [Regarder la vidéo de présentation](brag-output/brag.mp4) · 22 secondes
+
 La version actuelle est une **démo pour Casablanca**. Les prix affichés sont
 fictifs. Le premier lancement avec des données vérifiées est prévu à Casablanca.
 

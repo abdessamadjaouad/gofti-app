@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Gofti · Avant le marché</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;font-family:"Liberation Sans",Arial,sans-serif}
+#film{width:1920px;height:1080px;position:relative;color:#153b29;background:#faf4e7}
+.scene{position:absolute;inset:0;overflow:hidden;background:#faf4e7}
+.paper,.editorial{position:absolute;top:0;left:0;height:1080px;width:1024px;background:#faf4e7;color:#153b29}
+.brand{position:absolute;top:65px;left:96px;display:flex;align-items:center;gap:15px;font-size:59px;font-weight:bold;letter-spacing:-3px}
+.brand img{width:77px;height:77px}
+.location,.step,.note,.detail small{font-family:"Liberation Mono",monospace}
+.location,.step{position:absolute;left:106px;top:295px;font-weight:bold;font-size:25px;letter-spacing:2.6px;display:flex;align-items:center;gap:18px}
+.location i{width:42px;height:2px;background:#b6521e}
+.cover-title,.headline{position:absolute;left:98px;top:380px;font-size:136px;line-height:1;letter-spacing:-8px;font-weight:bold}
+em{font-family:"Liberation Serif",Georgia,serif;font-weight:400;letter-spacing:-5px}
+.cover-sub,.lede{position:absolute;left:106px;top:709px;margin:0;font-size:36px;letter-spacing:-.8px}
+.small-rule{position:absolute;left:106px;bottom:133px;width:798px;height:2px;background:#829787}
+.note{position:absolute;left:106px;bottom:78px;font-size:23px;letter-spacing:.1px}
+.photo-wall{position:absolute;left:1024px;right:0;top:0;bottom:0;overflow:hidden}
+.market{height:100%;width:100%;object-fit:cover;object-position:62% 50%}
+.step{top:233px;color:#386047}.step span{font-weight:400;color:#995123}
+.headline{top:323px;font-size:122px;letter-spacing:-7px}
+.lede{top:617px;font-size:34px}
+.detail{position:absolute;left:106px;top:763px;width:738px;border-top:2px solid #99a99a;padding-top:27px}
+.detail small{display:block;font-size:23px}.detail strong{display:block;margin-top:8px;font-size:44px;letter-spacing:-1.4px}
+.stage{position:absolute;inset:0 0 0 980px;background:#23553c;overflow:hidden}
+.weave{position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 45px,rgba(249,242,225,.05) 46px 49px,transparent 50px 94px),repeating-linear-gradient(-45deg,transparent 0 45px,rgba(249,242,225,.05) 46px 49px,transparent 50px 94px)}
+.phone{position:absolute;top:52px;left:185px;padding:9px;background:#153125;border:2px solid #63846f;border-radius:40px;box-shadow:12px 26px 44px #10291870}
+.glass{position:relative;width:546px;height:952px;overflow:hidden;border-radius:29px;background:#f8faf8}
+.capture{position:absolute;inset:0;width:100%;height:100%}
+.touch{position:absolute;opacity:0;width:72px;height:72px;margin:-36px 0 0 -36px;border:5px solid #ff9e43;border-radius:50%;box-shadow:0 0 0 2px #563016}
+#total .headline{font-size:171px;top:372px}#total .headline em{font-size:86px}#total .lede{top:600px}
+#fin .paper{background:#dcebdd}#fin .cover-title{font-size:118px}
+.location,.step,.note,.detail small{font-size:28px}
+</style></head><body>
+<div id="film" data-composition-id="gofti" data-width="1920" data-height="1080" data-start="0" data-fps="30" data-duration="22">
+<section id="ouverture" class="clip scene" data-start="0" data-duration="3.7" data-track-index="1"><div class="photo-wall"><img class="market" src="assets/carottes.jpg" alt=""></div>
+<div class="paper">
+<div class="brand"><img src="assets/logo.svg" alt="">Gofti</div>
+<div class="location">CASABLANCA <i></i> DÉMONSTRATION</div>
+<div class="cover-title">Un demi-kilo<br><em>de carottes&nbsp;?</em></div>
+<p class="cover-sub">Combien prévoir avant le marché&nbsp;?</p>
+<div class="small-rule"></div><div class="note">Données de démonstration · prix fictifs</div>
+</div></section>
+<section id="catalogue" class="clip scene" data-start="3.7" data-duration="4.74" data-track-index="1"><div class="editorial"><div class="brand"><img src="assets/logo.svg" alt="">Gofti</div><div class="step">01 <span>/</span> CATALOGUE</div>
+<div class="headline">Ajoutez des<br><em>carottes.</em></div><p class="lede">Cherchez un produit et touchez le +.</p><div class="detail"><small>Quantité ajoutée</small><strong>1 kg</strong></div>
+<div class="note">Casablanca · Démonstration · Prix fictifs</div></div>
+<div class="stage"><div class="weave"></div><div class="phone"><div class="glass"><img id="shot-query-c" class="capture" style="opacity:1" src="assets/query-c.png" alt=""><img id="shot-query-car" class="capture" style="opacity:0" src="assets/query-car.png" alt=""><img id="shot-query-carottes" class="capture" style="opacity:0" src="assets/query-carottes.png" alt=""><img id="shot-added" class="capture" style="opacity:0" src="assets/added.png" alt=""><div class="touch" id="touch-catalogue-0" style="left:87.62135922330097%;top:60.863509749303624%"></div><div class="touch" id="touch-catalogue-1" style="left:78.64077669902912%;top:87.88300835654597%"></div></div></div></div></section>
+<section id="quantite" class="clip scene" data-start="8.44" data-duration="4.21" data-track-index="1"><div class="editorial"><div class="brand"><img src="assets/logo.svg" alt="">Gofti</div><div class="step">02 <span>/</span> PANIER</div>
+<div class="headline">Juste un<br><em>demi-kilo.</em></div><p class="lede">Dans le panier, modifiez la quantité.</p><div class="detail"><small>Quantité choisie</small><strong>0,5 kg</strong></div>
+<div class="note">Casablanca · Démonstration · Prix fictifs</div></div>
+<div class="stage"><div class="weave"></div><div class="phone"><div class="glass"><img id="shot-basket" class="capture" style="opacity:1" src="assets/basket.png" alt=""><img id="shot-edit" class="capture" style="opacity:0" src="assets/edit.png" alt=""><img id="shot-half" class="capture" style="opacity:0" src="assets/half.png" alt=""><div class="touch" id="touch-quantite-0" style="left:18.203883495145632%;top:43.17548746518106%"></div><div class="touch" id="touch-quantite-1" style="left:78.64077669902912%;top:58.21727019498607%"></div></div></div></div></section>
+<section id="total" class="clip scene" data-start="12.65" data-duration="3.16" data-track-index="1"><div class="editorial"><div class="brand"><img src="assets/logo.svg" alt="">Gofti</div><div class="step">03 <span>/</span> ESTIMATION</div>
+<div class="headline">6,00 <em>MAD</em></div><p class="lede">Le total pour un demi-kilo de carottes.</p><div class="detail"><small>Prix fictif de référence</small><strong>12,00 MAD / kg</strong></div>
+<div class="note">Casablanca · Démonstration · Prix fictifs</div></div>
+<div class="stage"><div class="weave"></div><div class="phone"><div class="glass"><img id="shot-total" class="capture" style="opacity:1" src="assets/total.png" alt=""><div class="touch" id="touch-total-0" style="left:50%;top:58.63509749303621%"></div></div></div></div></section>
+<section id="historique" class="clip scene" data-start="15.81" data-duration="3.67" data-track-index="1"><div class="editorial"><div class="brand"><img src="assets/logo.svg" alt="">Gofti</div><div class="step">04 <span>/</span> HISTORIQUE</div>
+<div class="headline">Gardez votre<br><em>estimation.</em></div><p class="lede">Retrouvez le détail dans ce navigateur.</p><div class="detail"><small>Estimation enregistrée</small><strong>0,5 kg · 6,00 MAD</strong></div>
+<div class="note">Casablanca · Démonstration · Prix fictifs</div></div>
+<div class="stage"><div class="weave"></div><div class="phone"><div class="glass"><img id="shot-saved" class="capture" style="opacity:1" src="assets/saved.png" alt=""><img id="shot-history" class="capture" style="opacity:0" src="assets/history.png" alt=""><div class="touch" id="touch-historique-0" style="left:62.37864077669902%;top:96.10027855153204%"></div></div></div></div></section>
+<section id="fin" class="clip scene" data-start="19.48" data-duration="2.52" data-track-index="1"><div class="photo-wall"><img class="market" src="assets/carottes.jpg" alt=""></div>
+<div class="paper">
+<div class="brand"><img src="assets/logo.svg" alt="">Gofti</div>
+<div class="location">CASABLANCA <i></i> DÉMONSTRATION</div>
+<div class="cover-title">Votre panier,<br><em>sans surprise&nbsp;!</em></div>
+<p class="cover-sub">Estimez votre budget avant d’acheter.</p>
+<div class="small-rule"></div><div class="note">Musique : Sascha Ende · ende.app · CC BY 4.0</div>
+</div></section>
+<audio id="soundtrack" class="clip" data-track-index="2" data-start="0" data-duration="22" src="assets/mix.m4a"></audio>
+</div><script>
+window.__timelines = window.__timelines || {};
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#ouverture .market",{scale:1.015},{scale:1.115,duration:3.7,ease:"none"},0);
+tl.fromTo("#ouverture .cover-title",{y:24},{y:0,duration:.6,ease:"power3.out"},0);
+tl.fromTo("#ouverture .small-rule",{scaleX:0,transformOrigin:"left"},{scaleX:1,duration:.75,ease:"power2.out"},0);
+// beat-locked: 3.7s, Vol. 9
+tl.fromTo("#catalogue .headline",{y:28,opacity:0.15},{y:0,opacity:1,duration:.4,ease:"power3.out"},3.7);
+tl.fromTo("#catalogue .detail",{y:12,opacity:0},{y:0,opacity:1,duration:.4,ease:"power2.out"},3.9200000000000004);
+tl.set("#shot-query-car",{opacity:1},4.23);
+tl.set("#shot-query-carottes",{opacity:1},4.75);
+tl.set("#shot-added",{opacity:1},6.34);
+tl.fromTo("#touch-catalogue-0",{scale:1.25,opacity:0},{scale:.68,opacity:1,duration:.20,ease:"power2.in"},6.14);
+tl.to("#touch-catalogue-0",{scale:1.48,opacity:0,duration:.32,ease:"power2.out"},6.34);
+tl.fromTo("#touch-catalogue-1",{scale:1.25,opacity:0},{scale:.68,opacity:1,duration:.20,ease:"power2.in"},8.20);
+tl.to("#touch-catalogue-1",{scale:1.48,opacity:0,duration:.32,ease:"power2.out"},8.4);
+// beat-locked: 8.44s, Vol. 9
+tl.fromTo("#quantite .headline",{y:28,opacity:0.15},{y:0,opacity:1,duration:.4,ease:"power3.out"},8.44);
+tl.fromTo("#quantite .detail",{y:12,opacity:0},{y:0,opacity:1,duration:.4,ease:"power2.out"},8.66);
+tl.set("#shot-edit",{opacity:1},9.5);
+tl.set("#shot-half",{opacity:1},10.54);
+tl.fromTo("#touch-quantite-0",{scale:1.25,opacity:0},{scale:.68,opacity:1,duration:.20,ease:"power2.in"},9.30);
+tl.to("#touch-quantite-0",{scale:1.48,opacity:0,duration:.32,ease:"power2.out"},9.5);
+tl.fromTo("#touch-quantite-1",{scale:1.25,opacity:0},{scale:.68,opacity:1,duration:.20,ease:"power2.in"},12.42);
+tl.to("#touch-quantite-1",{scale:1.48,opacity:0,duration:.32,ease:"power2.out"},12.62);
+// beat-locked: 12.65s, Vol. 9
+tl.fromTo("#total .headline",{y:28,opacity:0.15},{y:0,opacity:1,duration:.4,ease:"power3.out"},12.65);
+tl.fromTo("#total .detail",{y:12,opacity:0},{y:0,opacity:1,duration:.4,ease:"power2.out"},12.870000000000001);
+
+tl.fromTo("#touch-total-0",{scale:1.25,opacity:0},{scale:.68,opacity:1,duration:.20,ease:"power2.in"},15.57);
+tl.to("#touch-total-0",{scale:1.48,opacity:0,duration:.32,ease:"power2.out"},15.77);
+// beat-locked: 15.81s, Vol. 9
+tl.fromTo("#historique .headline",{y:28,opacity:0.15},{y:0,opacity:1,duration:.4,ease:"power3.out"},15.81);
+tl.fromTo("#historique .detail",{y:12,opacity:0},{y:0,opacity:1,duration:.4,ease:"power2.out"},16.03);
+tl.set("#shot-history",{opacity:1},16.86);
+tl.fromTo("#touch-historique-0",{scale:1.25,opacity:0},{scale:.68,opacity:1,duration:.20,ease:"power2.in"},16.64);
+tl.to("#touch-historique-0",{scale:1.48,opacity:0,duration:.32,ease:"power2.out"},16.84);
+tl.fromTo("#catalogue .phone",{x:52},{x:0,duration:.55,ease:"power3.out"},3.7);
+tl.fromTo("#fin .market",{scale:1.11},{scale:1.035,duration:2.52,ease:"power1.out"},19.48);
+tl.fromTo("#fin .cover-title",{y:22},{y:0,duration:.58,ease:"power3.out"},19.48);
+window.__timelines.gofti=tl;
+</script></body></html>

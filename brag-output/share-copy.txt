@@ -1,0 +1,1 @@
+Un demi-kilo de carottes, ça fait combien ? Avec Gofti, ajustez la quantité, voyez le total en dirhams et gardez l’estimation pour vos prochaines courses. Découvrez la démo de Casablanca avec ses prix fictifs : https://github.com/abdessamadjaouad/gofti-app
