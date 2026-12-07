@@ -10,7 +10,7 @@
 - Before starting work, pick a milestone below and name the behavior and requirement IDs in the task. When a milestone passes, check it off and add a link beside it to the merged change and test or release evidence. Record outstanding failures. A checkbox means the exit check passed.
 - If code, a fixture or a proposal disagrees with the specification, record the discrepancy here before relying on it. For an approved change, update the affected spec, contract version, tests and this plan together. Keep the spec synchronized across the two repos and reference the same approved contract version in both.
 
-**Current state.** The development app loads the synthetic Casablanca catalog through FastAPI. A user can search for products, estimate a basket and reopen it and saved estimates in the same browser. See [local setup](README.md#local-development). Both engineers still need to review the [three verified HCP observations](contracts/examples/casablanca-2024.source-sample.json) against the [draft SQLite schema](contracts/snapshot.draft.sql). The ETL repo extracts the 2020–2025 HCP workbooks. Casablanca retail prices with units come from Table 17-21.
+**Current state.** The development app loads the synthetic Casablanca catalog through FastAPI. A user can search for products, estimate a basket and reopen it and saved estimates in the same browser. See [local setup](DEVELOPMENT.md#start-the-app). Both engineers still need to review the [three verified HCP observations](contracts/examples/casablanca-2024.source-sample.json) against the [draft SQLite schema](contracts/snapshot.draft.sql). The ETL repo extracts the 2020–2025 HCP workbooks. Casablanca retail prices with units come from Table 17-21.
 
 ## Design references
 

@@ -1,64 +1,52 @@
-# gofti-app
+# Gofti
 
-Gofti estimates grocery basket costs in MAD. The first pilot covers Casablanca.
+**Estimez le coût de vos courses avant de partir au marché.** Avec Gofti, vous
+cherchez des produits, choisissez les quantités et voyez le montant en dirhams.
+Vous pouvez garder vos estimations pour les consulter plus tard.
 
-Start with the [development plan](PROJECT_PLAN.md) for milestones, ownership,
-open decisions and acceptance checks. The [MVP specification](SPECIFICATION.md)
-defines the product requirements. The [SQLite schema](contracts/snapshot.draft.sql)
-is a proposal pending review by both engineers.
+La version actuelle est une **démo pour Casablanca**. Les prix affichés sont
+fictifs. Le premier lancement avec des données vérifiées est prévu à Casablanca.
 
-## Local development
+## Préparer ses courses
 
-Install Python 3.12–3.14 with SQLite 3.37 or newer, uv, and Node.js 24 or newer
-with npm. Run these commands from the repository root.
+### 1. Trouver un produit et l’ajouter
 
-```sh
-uv sync --project backend --locked
-npm --prefix frontend ci
-uv run --project backend python backend/demo/create_snapshot.py
-```
+Dans **Accueil**, tapez le nom d’un produit. Touchez **+** pour l’ajouter, puis
+**Voir mon panier** pour consulter votre liste.
 
-The last command generates `data/demo/gofti.sqlite` from the draft schema and
-synthetic seed rows. Run it again to rebuild just that file. Its Casablanca
-fixture has a price of 12 MAD per kg for carrots and a missing price for
-tomatoes. The [HCP source sample](contracts/examples/casablanca-2024.source-sample.json)
-is for discussing the production contract.
+<img src="docs/screenshots/01-rechercher-et-ajouter.png" width="360" alt="Dans l’accueil, trois flèches montrent la barre de recherche, le bouton plus à côté des carottes et le bouton Voir mon panier.">
 
-Start the API in one terminal. The snapshot path is explicit and SQLite opens
-it read-only. An absent snapshot makes the API return HTTP 503.
+### 2. Choisir la quantité
 
-```sh
-GOFTI_SNAPSHOT="$PWD/data/demo/gofti.sqlite" uv run --project backend uvicorn app.main:app --app-dir backend --reload
-```
+Dans **Panier**, touchez **Modifier** sous le produit. Pour un demi-kilo de
+carottes, saisissez **0,5**, puis touchez **Appliquer**.
 
-Start the frontend in a second terminal.
+<img src="docs/screenshots/02-modifier-la-quantite.png" width="360" alt="Dans la fenêtre de quantité des carottes, une flèche montre 0,5 kg dans le champ et une autre montre le bouton Appliquer.">
 
-```sh
-npm --prefix frontend run dev
-```
+### 3. Lire le total et garder l’estimation
 
-Open [the app](http://127.0.0.1:5173). Vite forwards API requests to port 8000.
-Inspect the [API docs](http://localhost:8000/docs) or
-[readiness check](http://localhost:8000/health).
+Dans cet exemple, le demi-kilo coûte **6,00 MAD**. Touchez **Enregistrer
+l’estimation** pour garder ce montant. Si un prix manque, Gofti indique que
+l’estimation est incomplète et affiche la somme des articles dont le prix est
+connu.
 
-## Demo basket
+<img src="docs/screenshots/03-enregistrer-le-panier.png" width="360" alt="Dans le panier, les flèches pointent vers le total estimé de 6,00 MAD et le bouton Enregistrer l’estimation.">
 
-Search for **Carottes**, add the product and open **Panier**. Choose **Modifier**,
-enter **0,5 kg**, and apply. The estimate is **6,00 MAD**. Save it, reload the page
-and open **Historique** to see the saved estimate. Add **Tomates** to see how an
-unavailable price affects the known subtotal. Use the same browser and local URL
-to reopen saved data.
+### 4. Retrouver une estimation
 
-## Tests and build
+Touchez **Historique**, puis choisissez une estimation pour revoir les produits
+et quantités enregistrés. Vous les retrouvez en ouvrant Gofti dans le même
+navigateur, sur le même appareil.
 
-```sh
-uv run --project backend --locked pytest backend/tests
-npm --prefix frontend test
-npm --prefix frontend run typecheck
-npm --prefix frontend run build
-```
+<img src="docs/screenshots/04-retrouver-une-estimation.png" width="360" alt="Dans l’historique, une flèche montre l’onglet Historique et une autre montre l’estimation enregistrée. Le détail affiche un demi-kilo de carottes à 6,00 MAD.">
 
-Pytest builds temporary synthetic snapshots. Vitest checks the client for the
-coverage screen. The build type-checks the frontend and emits static files in
-`frontend/dist`. [GitHub Actions](.github/workflows/checks.yml) runs the
-backend and frontend checks on pushes and pull requests.
+## La suite
+
+- Trouver plus vite ses produits en parcourant le catalogue par catégorie.
+- Reprendre une liste de courses enregistrée pour préparer son prochain panier.
+- Installer Gofti sur son téléphone et consulter son panier même sans connexion.
+- Utiliser les prix de référence du Haut-Commissariat au Plan pour Casablanca
+  après vérification, puis ouvrir l’application à d’autres villes à mesure que
+  leurs données sont vérifiées.
+
+Pour installer le projet ou y contribuer, consultez le [guide de développement](DEVELOPMENT.md).
