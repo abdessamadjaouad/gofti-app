@@ -1,89 +1,13 @@
 <!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f8faf8">
-    <meta name="description" content="Comprendre la source des prix de Gofti, le rôle du HCP et la différence entre la démonstration et le futur pilote de Casablanca.">
-    <link rel="icon" type="image/svg+xml" href="/gofti-logo-gofa.svg">
-    <link rel="stylesheet" href="/src/site.css">
-    <title>Gofti · Comprendre les données</title>
-  </head>
-  <body>
-    <a class="site-skip" href="#contenu">Aller au contenu</a>
-    <header class="site-header">
-      <div class="site-wrap site-header-inner">
-        <a href="/" aria-label="Gofti, accueil"><img src="/gofti-logo.svg" alt="" width="132" height="40"></a>
-        <nav aria-label="Navigation du site">
-          <a href="/#fonctionnement">Comment ça marche</a>
-          <a href="/donnees/" aria-current="page">Les données</a>
-        </nav>
-        <a class="site-button site-button-small" href="/app/">Ouvrir Gofti <span aria-hidden="true">↗</span></a>
-      </div>
-    </header>
-    <main id="contenu">
-      <section class="site-hero data-hero">
-        <div class="site-wrap hero-grid">
-          <div class="hero-copy">
-            <a class="site-back" href="/"><span aria-hidden="true">←</span> Retour à l’accueil</a>
-            <h1>D’où viennent<br> <em>les prix de Gofti&nbsp;?</em></h1>
-            <p>Découvrez le Haut-Commissariat au Plan, la source étudiée pour le pilote et ce que signifie le prix affiché dans votre panier.</p>
-            <p class="site-demo"><span aria-hidden="true"></span> L’application utilise actuellement des prix fictifs.</p>
-          </div>
-          <aside class="data-source" aria-labelledby="pilot-source">
-            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-info"></use></svg></span>
-            <h2 id="pilot-source">La source étudiée pour le pilote</h2>
-            <dl>
-              <div><dt>Ville</dt><dd>Casablanca</dd></div>
-              <div><dt>Année des relevés</dt><dd>2024</dd></div>
-              <div><dt>Publication</dt><dd>Annuaire statistique du Maroc, édition 2025</dd></div>
-              <div><dt>Référence</dt><dd>Tableau 17-21</dd></div>
-            </dl>
-            <a href="https://www.hcp.ma/downloads/">Consulter les publications du HCP <span aria-hidden="true">↗</span></a>
-          </aside>
-        </div>
-      </section>
-      <section class="site-wrap site-section">
-        <div class="section-heading">
-          <h2>De la source à l’estimation</h2>
-          <p>Le montant affiché dépend du produit, de la quantité, de la ville et de la période observée.</p>
-        </div>
-        <div class="site-card-grid">
-          <article class="site-card">
-            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-info"></use></svg></span>
-            <h3>Qu’est-ce que le HCP&nbsp;?</h3>
-            <p>Le Haut-Commissariat au Plan publie des statistiques sur le Maroc, notamment sur la population, l’économie et les prix.</p>
-            <a href="https://www.hcp.ma/">Site institutionnel du HCP <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="site-card">
-            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-check"></use></svg></span>
-            <h3>Quels relevés sont utilisés&nbsp;?</h3>
-            <p>Pour le pilote, Gofti retient des prix en dirhams par produit et par unité, par exemple au kilo ou à la pièce. Les indices servent à mesurer l’évolution des prix dans le temps.</p>
-          </article>
-          <article class="site-card">
-            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-basket"></use></svg></span>
-            <h3>Comment Gofti calcule le total&nbsp;?</h3>
-            <p>Gofti adapte le prix de référence à la quantité choisie. Si un prix manque, le panier affiche un sous-total. Les montants restent indicatifs et peuvent différer des prix en magasin.</p>
-          </article>
-        </div>
-      </section>
-      <section class="site-wrap site-section site-roadmap">
-        <div class="roadmap-panel data-example">
-          <div>
-            <h2>Un exemple de calcul</h2>
-            <p>Avec un prix de référence fictif de 12 MAD le kilo, 500 g coûtent environ 6 MAD.</p>
-            <a class="site-button site-button-on-dark" href="/app/">Essayer avec mon panier <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="example-total"><span>500 g à 12 MAD / kg</span><strong>6,00&nbsp;MAD</strong></div>
-        </div>
-      </section>
-    </main>
-    <footer class="site-footer">
-      <div class="site-wrap site-footer-inner">
-        <a href="/" aria-label="Gofti, accueil"><img src="/gofti-logo.svg" alt="" width="108" height="33" loading="lazy"></a>
-        <a href="/donnees/" aria-current="page">À propos des données</a>
-        <a href="/app/">Ouvrir l’application <span aria-hidden="true">↗</span></a>
-      </div>
-    </footer>
-  </body>
+<html lang="fr-MA" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gofti</title>
+  <script src="/locale-redirect.js" data-page="data"></script>
+</head>
+<body>
+  <a href="/fr/donnees/" lang="fr">Français</a>
+  <a href="/ar/donnees/" lang="ar" dir="rtl">العربية</a>
+</body>
 </html>

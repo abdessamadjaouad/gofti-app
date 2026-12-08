@@ -1,18 +1,21 @@
 import type { City, Product } from './api'
+import { translate, type Locale, type Message } from './locale'
 
 export type Unit = 'g' | 'ml' | 'piece'
-export type BasketLine = Pick<Product, 'id' | 'name' | 'unit' | 'reference_quantity' | 'price_milli_mad' | 'reference_period'> & {
+export type BasketLine = Pick<Product, 'id' | 'name' | 'name_ar' | 'unit' | 'reference_quantity' | 'price_milli_mad' | 'reference_period'> & {
   quantity: number
   // Optional because baskets saved before photos were added still need to open.
   image_url?: Product['image_url']
 }
-export interface Basket { city: City; source: string; lines: BasketLine[]; datasetVersion?: string }
+export interface Basket { city: City; source: string; source_ar?: string | null; lines: BasketLine[]; datasetVersion?: string }
 export interface Estimate { savedAt: string; basket: Basket; subtotalCents: string; complete: boolean }
 
 // Keep storage units stable while showing familiar shopping units in the UI. Grams
 // display as kilos and millilitres as litres.
-export function displayUnit(unit: Unit) {
-  return { g: 'kg', ml: 'L', piece: 'pièce' }[unit]
+const unitLabels = { g: 'unitKg', ml: 'unitL', piece: 'unitPiece' } satisfies Record<Unit, Message>
+
+export function displayUnit(unit: Unit, locale: Locale = 'fr') {
+  return translate(locale, unitLabels[unit])
 }
 
 // Convert an integer base quantity to display text. Use BigInt so the whole part and
@@ -27,7 +30,8 @@ export function quantityText(quantity: number, unit: Unit) {
 // Accept a comma or point for weight and volume, then store an integer number of grams
 // or millilitres. Reject decimal pieces and values outside safe integer precision.
 export function parseQuantity(text: string, unit: Unit): number | null {
-  const parts = /^(\d{1,16})(?:[,.](\d{1,3}))?$/.exec(text.trim())
+  const normalized = text.trim().replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15)).replace('٫', '.')
+  const parts = /^(\d{1,16})(?:[,.](\d{1,3}))?$/.exec(normalized)
   if (!parts || (unit === 'piece' && parts[2])) return null
   const digits = unit === 'piece' ? parts[1] : parts[1] + (parts[2] ?? '').padEnd(3, '0')
   const value = Number(digits)
@@ -62,7 +66,7 @@ export function summarize(lines: BasketLine[]) {
 
 // Keep the requested quantities when changing cities or reusing an estimate.
 // If an ID disappeared or its unit changed, its old quantity has no safe new price.
-export function repriceBasket(previous: Basket, city: City, source: string, datasetVersion: string, products: Product[]): Basket {
+export function repriceBasket(previous: Basket, city: City, source: string, datasetVersion: string, products: Product[], sourceAr?: string | null): Basket {
   const byId = new Map(products.map(product => [product.id, product]))
   const lines = previous.lines.map(line => {
     const product = byId.get(line.id)
@@ -70,19 +74,23 @@ export function repriceBasket(previous: Basket, city: City, source: string, data
       return { ...line, price_milli_mad: null, reference_quantity: null, reference_period: city.reference_year }
     }
     return {
-      ...line, name: product.name, image_url: product.image_url,
+      ...line, name: product.name, name_ar: product.name_ar ?? line.name_ar, image_url: product.image_url,
       reference_quantity: product.reference_quantity, price_milli_mad: product.price_milli_mad,
       reference_period: product.reference_period,
     }
   })
-  return { city, source, datasetVersion, lines }
+  return { city, source, ...(sourceAr ? { source_ar: sourceAr } : {}), datasetVersion, lines }
 }
 
 const integerFormat = new Intl.NumberFormat('fr-FR')
+const arabicCurrency = new Intl.NumberFormat('ar-MA-u-nu-latn', { style: 'currency', currency: 'MAD' })
 // Format centimes as MAD with two digits after the comma. Splitting whole and
 // fractional parts keeps the formatter from having to round again.
-export function money(cents: bigint) {
-  return integerFormat.format(cents / 100n) + ',' + String(cents % 100n).padStart(2, '0') + ' MAD'
+export function money(cents: bigint, locale: Locale = 'fr') {
+  const fraction = String(cents % 100n).padStart(2, '0')
+  if (locale === 'fr') return integerFormat.format(cents / 100n) + ',' + fraction + ' MAD'
+  return arabicCurrency.formatToParts(cents / 100n)
+    .map(part => part.type === 'fraction' ? fraction : part.value).join('')
 }
 
 // One tap adds a reference quantity. Match lines by product ID and keep their existing
@@ -96,14 +104,14 @@ export function addProduct(basket: Basket, product: Product): Basket {
     return {
       ...basket,
       lines: basket.lines.map(line => line.id === product.id
-        ? { ...line, quantity, image_url: product.image_url ?? line.image_url }
+        ? { ...line, quantity, ...(product.name_ar ? { name_ar: product.name_ar } : {}), image_url: product.image_url ?? line.image_url }
         : line),
     }
   }
-  const { id, name, unit, reference_quantity, reference_period, price_milli_mad, image_url } = product
+  const { id, name, name_ar, unit, reference_quantity, reference_period, price_milli_mad, image_url } = product
   return {
     ...basket,
-    lines: [...basket.lines, { id, name, unit, reference_quantity, reference_period, price_milli_mad, image_url, quantity: step }],
+    lines: [...basket.lines, { id, name, ...(name_ar ? { name_ar } : {}), unit, reference_quantity, reference_period, price_milli_mad, image_url, quantity: step }],
   }
 }
 

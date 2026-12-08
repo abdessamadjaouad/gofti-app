@@ -38,3 +38,38 @@
   --notice: #473823;
   --danger: #f3a6a0;
 }
+
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  src: url('/fonts/noto-sans-arabic.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 750;
+  font-display: swap;
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E;
+}
+:root[lang|="ar"] { font-family: "Noto Sans Arabic", Inter, Arial, sans-serif; line-height: 1.55; }
+:root[lang|="ar"] h1, :root[lang|="ar"] h2, :root[lang|="ar"] h3 {
+  letter-spacing: normal;
+  line-height: 1.25;
+}
+:root[lang|="ar"] strong, :root[lang|="ar"] em { letter-spacing: normal; font-style: normal; }
+
+/* Both headers use the same pill for the link between the site and the app. */
+.site-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .65rem;
+  border: 1px solid var(--action);
+  min-block-size: 3.2rem;
+  padding: .7rem 1.2rem;
+  border-radius: 99rem;
+  background: var(--action);
+  color: white;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.site-button:hover { background: #124d29; }
+.site-button-small { min-block-size: 2.75rem; padding-inline: .95rem; }

@@ -7,8 +7,11 @@ const dist = new URL('../dist/', import.meta.url)
 const worker = await readFile(new URL('./worker.js', import.meta.url), 'utf8')
 const assets = (await readdir(new URL('assets/', dist))).sort().map(name => 'assets/' + name)
 const shell = [
-  'index.html', 'app/index.html', 'gofti-logo.svg', 'gofti-logo-dark.svg', 'gofti-logo-gofa.svg', 'icons.svg',
-  'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/inter-latin.woff2', ...assets,
+  'index.html', 'app/index.html', 'locale-redirect.js', 'fr/app/index.html', 'ar/app/index.html',
+  'gofti-logo.svg', 'gofti-logo-dark.svg', 'gofti-logo-gofa.svg', 'icons.svg',
+  'gofti-logo-ar.svg', 'gofti-logo-ar-dark.svg',
+  'manifest.webmanifest', 'fr/app/manifest.webmanifest', 'ar/app/manifest.webmanifest',
+  'icon-192.png', 'icon-512.png', 'fonts/inter-latin.woff2', 'fonts/noto-sans-arabic.woff2', ...assets,
 ]
 const revision = createHash('sha256').update(worker)
 for (const path of shell) revision.update(await readFile(new URL(path, dist)))

@@ -5,30 +5,33 @@ import { addProduct, money, repriceBasket, snapshotEstimate, summarize, type Bas
 import { BasketView } from './BasketView'
 import { Catalog } from './Catalog'
 import { CityPicker } from './CityPicker'
+import { ConfirmDialog } from './ConfirmDialog'
 import { HistoryView } from './HistoryView'
 import { Icon } from './Icon'
 import { SettingsView } from './SettingsView'
 import { emptyHousehold, persistHousehold, restoreHousehold, type Household } from './storage'
+import { applyLocale, copy, LocaleContext, localeFromPath, localePreference, localizedName, localizedSource, productCount, useCopy, type Locale, type Message } from './locale'
 import './style.css'
 
 const tabs = [
-  { id: 'accueil', name: 'Accueil', icon: 'home' },
-  { id: 'panier', name: 'Panier', icon: 'basket' },
-  { id: 'historique', name: 'Historique', icon: 'clock' },
-  { id: 'plus', name: 'Plus', icon: 'gear' },
+  { id: 'accueil', label: 'home', icon: 'home' },
+  { id: 'panier', label: 'basket', icon: 'basket' },
+  { id: 'historique', label: 'history', icon: 'clock' },
+  { id: 'plus', label: 'settings', icon: 'gear' },
 ] as const
 
 // Both layouts share these links and the same active tab. CSS shows the copy
 // that belongs to the current viewport.
 function AppNavigation({ tab, className }: { tab: typeof tabs[number]['id']; className: string }) {
-  return <nav class={className} aria-label="Navigation principale">
+  const { t } = useCopy()
+  return <nav class={className} aria-label={t('navigation')}>
     {tabs.map(item => <a key={item.id} href={'#' + item.id} aria-current={tab === item.id ? 'page' : undefined}>
-      <Icon name={item.icon} /><span>{item.name}</span>
+      <Icon name={item.icon} /><span>{t(item.label)}</span>
     </a>)}
   </nav>
 }
 
-const storageError = 'L’enregistrement sur cet appareil a échoué.'
+const storageError = 'storageError'
 type Coverage = Awaited<ReturnType<typeof loadCoverage>>
 type CoverageState = { status: 'loading' }
   | { status: 'error'; connectionLost: boolean }
@@ -36,11 +39,11 @@ type CoverageState = { status: 'loading' }
 
 // Read saved data once at startup. If the browser blocks access or the saved JSON is
 // broken, show a message and start with an empty basket.
-function readInitialState() {
+function readInitialState(): { household: Household; message: Message | '' } {
   try {
     return { household: restoreHousehold(), message: '' }
   } catch {
-    return { household: emptyHousehold, message: 'Les données enregistrées ne peuvent pas être chargées.' }
+    return { household: emptyHousehold, message: 'storageReadError' }
   }
 }
 
@@ -97,6 +100,9 @@ function App() {
   const [household, setHousehold] = useState(initial.household)
   const [message, setMessage] = useState(initial.message)
   const [tab, setTab] = useState(currentTab)
+  const [locale, setLocale] = useState(localeFromPath)
+  const { t } = copy(locale)
+  const [confirmation, setConfirmation] = useState<{ question: Message; resolve: (accepted: boolean) => void } | null>(null)
   const deviceOnline = useOnlineStatus()
   const { state: coverage, retry } = useCoverage(deviceOnline)
   const online = deviceOnline && !(coverage.status === 'error' && coverage.connectionLost)
@@ -118,6 +124,26 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
+  useEffect(() => { applyLocale(locale) }, [locale])
+  useEffect(() => {
+    // Back can change the locale without unmounting the basket or history.
+    const syncLocale = () => setLocale(localeFromPath())
+    window.addEventListener('popstate', syncLocale)
+    return () => window.removeEventListener('popstate', syncLocale)
+  }, [])
+
+  // Push a matching locale URL and retain the mounted app and current tab.
+  function changeLocale(next: Locale) {
+    if (next === locale) return
+    try { localStorage.setItem(localePreference, next) } catch { /* The URL still works when storage is blocked. */ }
+    window.history.pushState(null, '', '/' + next + '/app/' + location.search + location.hash)
+    setLocale(next)
+  }
+
+  // Resolve the shopper's decision once the localized dialog closes.
+  function ask(question: Message): Promise<boolean> {
+    return new Promise(resolve => setConfirmation({ question, resolve }))
+  }
 
   useEffect(() => {
     // The browser fires this when the URL fragment changes, including when you press
@@ -157,7 +183,7 @@ function App() {
 
   // Confirm a history change only after it has been stored. Otherwise a deleted
   // estimate could appear to be gone and then come back on reload.
-  function updateHistory(next: Estimate[], successMessage: string): boolean {
+  function updateHistory(next: Estimate[], successMessage: Message): boolean {
     const updated = { ...household, history: next }
     if (!storeHousehold(updated)) return false
     setHousehold(updated)
@@ -177,14 +203,14 @@ function App() {
       const lookup = await lookupProducts(targetCityId, previous.lines.map(line => line.id), request.signal)
       if (request.signal.aborted) return
       const refreshed = repriceBasket(
-        previous, lookup.city, lookup.publication.source, lookup.publication.dataset_version, lookup.products,
+        previous, lookup.city, lookup.publication.source, lookup.publication.dataset_version, lookup.products, lookup.publication.source_ar,
       )
       updateHousehold({ ...household, cityId: lookup.city.id, basket: refreshed })
       if (lookup.publication.dataset_version !== data?.publication.dataset_version) retry()
       if (fromHistory) location.hash = 'panier'
     } catch {
       if (!request.signal.aborted) {
-        setMessage('Impossible d’actualiser les prix. Le panier et la ville sont inchangés. Réessayez.')
+        setMessage('refreshError')
       }
     } finally {
       priceRequest.current = null
@@ -201,14 +227,14 @@ function App() {
 
   // Reuse the quantities in the current shopping city. Leave the saved record
   // alone and confirm before replacing an existing active basket.
-  function reuseEstimate(estimate: Estimate) {
+  async function reuseEstimate(estimate: Estimate) {
     if (priceRequest.current || !online) return
     const target = city ?? cities.find(item => item.id === estimate.basket.city.id) ?? cities[0]
     if (!target) {
-      setMessage('Aucune ville disponible pour actualiser ce panier.')
+      setMessage('reuseNoCity')
       return
     }
-    if (basket && !window.confirm('Remplacer le panier actuel par cette liste ?')) return
+    if (basket && !(await ask('confirmReuse'))) return
     void refreshPrices(estimate.basket, target.id, true)
   }
 
@@ -220,15 +246,15 @@ function App() {
     const { source, dataset_version: datasetVersion } = data.publication
     if (basket && (basket.city.reference_year !== product.reference_period || basket.source !== source
       || (basket.datasetVersion && basket.datasetVersion !== datasetVersion))) {
-      setMessage('Les prix ont été mis à jour. Actualisez les prix dans votre panier avant d’ajouter des produits.')
+      setMessage('stale')
       return
     }
-    const activeBasket = basket ?? { city, source, datasetVersion, lines: [] }
+    const activeBasket = basket ?? { city, source, source_ar: data.publication.source_ar, datasetVersion, lines: [] }
     try {
       updateHousehold({ ...household, cityId: city.id, basket: addProduct(activeBasket, product) })
     } catch (error) {
       if (!(error instanceof RangeError)) throw error
-      setMessage('La quantité maximale est atteinte.')
+      setMessage('quantityMax')
     }
   }
 
@@ -249,8 +275,8 @@ function App() {
   }
 
   // Clearing the working basket leaves saved estimates available in History.
-  function clearBasket() {
-    if (!priceRequest.current && window.confirm('Vider le panier actuel ?')) {
+  async function clearBasket() {
+    if (!priceRequest.current && await ask('confirmClear')) {
       updateHousehold({ ...household, basket: null })
     }
   }
@@ -260,19 +286,19 @@ function App() {
   function save() {
     if (!basket?.lines.length || priceRequest.current) return
     const estimate = snapshotEstimate(basket, new Date().toISOString())
-    updateHistory([estimate, ...history], 'Estimation enregistrée dans l’historique.')
+    updateHistory([estimate, ...history], 'saved')
   }
 
   // Remove the selected record only. Two estimates can share the same timestamp.
-  function deleteEstimate(estimate: Estimate): boolean {
-    if (priceRequest.current || !window.confirm('Supprimer cette estimation de l’historique ?')) return false
-    return updateHistory(history.filter(item => item !== estimate), 'Estimation supprimée.')
+  async function deleteEstimate(estimate: Estimate): Promise<boolean> {
+    if (priceRequest.current || !(await ask('confirmDelete'))) return false
+    return updateHistory(history.filter(item => item !== estimate), 'deleted')
   }
 
   // Users can remove local history without losing their active shopping basket.
-  function clearHistory() {
-    if (!priceRequest.current && window.confirm('Effacer toutes les estimations enregistrées ?')) {
-      updateHistory([], 'Historique effacé.')
+  async function clearHistory() {
+    if (!priceRequest.current && await ask('confirmClearHistory')) {
+      updateHistory([], 'historyCleared')
     }
   }
 
@@ -283,38 +309,51 @@ function App() {
   }
 
   const footer = basket ? summarize(basket.lines) : null
+  const logo = '/gofti-logo' + (locale === 'ar' ? '-ar' : '') + (dark ? '-dark' : '') + '.svg'
   return (
-    <div class="app">
+    <LocaleContext.Provider value={locale}><div class="app">
       <header class="hero">
         <div class="app-header">
           <a class="brand" href="#accueil">
-            <img src={dark ? '/gofti-logo-dark.svg' : '/gofti-logo.svg'} alt="Gofti — Accueil" width="170" height="51" />
+            <img src={logo} alt={t('brandHome')} width={locale === 'ar' ? 144 : 170} height="51" />
           </a>
           <AppNavigation tab={tab} className="desktop-nav" />
-          <a class="app-site-link" href="/">Découvrir Gofti <Icon name="arrow" /></a>
+          <div class="app-header-links">
+            <div class="language-switch" aria-label={t('language')}>
+              {(['fr', 'ar'] as const).map(option => <a key={option} lang={option} dir={option === 'ar' ? 'rtl' : 'ltr'}
+                href={'/' + option + '/app/' + location.search + location.hash} aria-current={locale === option ? 'true' : undefined}
+                onClick={event => {
+                  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                  event.preventDefault()
+                  changeLocale(option)
+                }}>{option === 'fr' ? 'Français' : 'العربية'}</a>)}
+            </div>
+            <a class="site-button site-button-small" href={'/' + locale + '/'}>{t('discover')} <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
         {tab === 'accueil' && <>
           <div class="app-intro">
-            <h1>Préparez vos courses</h1>
-            <p>Estimez votre budget avant d’aller au marché.</p>
+            <h1>{t('prepare')}</h1>
+            <p>{t('budget')}</p>
           </div>
         </>}
       </header>
       <main class={tab === 'accueil' ? 'catalog-layout' : 'app-content'}>
         <div class="app-view">
-          {!online && <p class="notice" role="status">Hors connexion. Le panier et l’historique restent disponibles.</p>}
-          {busy && <p class="notice" role="status">Actualisation des prix…</p>}
+          {!online && <p class="notice" role="status">{t('offlineApp')}</p>}
+          {busy && <p class="notice" role="status">{t('refreshing')}</p>}
           {tab === 'accueil' && <>
-            {data && <p class="source">{data.publication.source}{city ? ' · Référence ' + city.reference_year : ''}</p>}
-            {online && coverage.status === 'loading' && <p role="status">Chargement des villes…</p>}
-            {online && coverage.status === 'error' && <><p>Les villes sont indisponibles pour le moment.</p><button onClick={retry}>Réessayer</button></>}
+            {data && <p class="source">{localizedSource(locale, data.publication.source, data.publication.source_ar)}
+              {city && <> · {t('reference', { year: city.reference_year })}</>}</p>}
+            {online && coverage.status === 'loading' && <p role="status">{t('loadingCities')}</p>}
+            {online && coverage.status === 'error' && <><p>{t('citiesError')}</p><button onClick={retry}>{t('retry')}</button></>}
             {cities.length > 0 && <CityPicker city={city} cities={cities} disabled={busy || !online} onChange={selectCity} />}
             {online && data && city && <Catalog key={city.id} cityId={city.id} categories={data.categories} busy={busy} add={add} />}
             {!online && <>
-              <p>Reconnectez-vous pour rechercher un produit ou changer de ville.</p>
-              {deviceOnline && <button onClick={retry}>Vérifier la connexion</button>}
+              <p>{t('reconnect')}</p>
+              {deviceOnline && <button onClick={retry}>{t('checkConnection')}</button>}
             </>}
-            {online && data && !city && <p>{cities.length ? 'Choisissez une ville pour consulter les prix.' : 'Aucune ville disponible.'}</p>}
+            {online && data && !city && <p>{cities.length ? t('chooseCityPrices') : t('noCities')}</p>}
           </>}
           {tab === 'panier' && <BasketView basket={basket} update={setQuantity} remove={remove} clear={clearBasket} save={save}
             busy={busy} refresh={online && basket && city ? () => void refreshPrices(basket, city.id, false) : undefined} />}
@@ -322,29 +361,33 @@ function App() {
           {tab === 'plus' && <SettingsView theme={theme} setTheme={changeTheme} city={city} cities={cities}
             selectCity={selectCity} publication={data?.publication} disableNetwork={busy || !online}
             busy={busy} clearHistory={history.length ? clearHistory : undefined} />}
-          {message && <p class="notice" role="status">{message}</p>}
+          {message && <p class="notice" role="status">{t(message)}</p>}
         </div>
-        {tab === 'accueil' && <aside class="desktop-basket panel" aria-label="Résumé du panier">
+        {tab === 'accueil' && <aside class="desktop-basket panel" aria-label={t('basketSummary')}>
           <span class="option-icon"><Icon name="basket" /></span>
-          <h2>Mon panier</h2>
+          <h2>{t('myBasket')}</h2>
           {basket && footer ? <>
-            <ul>{basket.lines.slice(0, 4).map(line => <li key={line.id}>{line.name}</li>)}</ul>
-            {basket.lines.length > 4 && <p>{basket.lines.length === 5 ? '1 autre produit' : (basket.lines.length - 4) + ' autres produits'}</p>}
+            <ul>{basket.lines.slice(0, 4).map(line => <li key={line.id}>{localizedName(locale, line, 'product')}</li>)}</ul>
+            {basket.lines.length > 4 && <p>{productCount(locale, basket.lines.length - 4, true)}</p>}
             <div class="total" aria-live="polite">
-              <span>{footer.complete ? 'Total estimé' : 'Sous-total connu'}</span><strong>{money(footer.subtotal)}</strong>
+              <span>{footer.complete ? t('estimated') : t('subtotal')}</span><strong><bdi>{money(footer.subtotal, locale)}</bdi></strong>
             </div>
-            <a class="basket-preview-link" href="#panier">Voir mon panier <Icon name="arrow" /></a>
-          </> : <p>Ajoutez vos produits pour voir le total estimé.</p>}
+            <a class="basket-preview-link" href="#panier">{t('viewBasket')} <Icon name="arrow" /></a>
+          </> : <p>{t('basketPrompt')}</p>}
         </aside>}
       </main>
       <footer>
         {tab === 'accueil' && basket && footer && <div class="basket-bar" aria-live="polite">
-          <div><small>{footer.complete ? 'Total estimé' : 'Sous-total connu'}</small><strong>{money(footer.subtotal)}</strong></div>
-          <a href="#panier">Voir mon panier <Icon name="arrow" /></a>
+          <div><small>{footer.complete ? t('estimated') : t('subtotal')}</small><strong><bdi>{money(footer.subtotal, locale)}</bdi></strong></div>
+          <a href="#panier">{t('viewBasket')} <Icon name="arrow" /></a>
         </div>}
         <AppNavigation tab={tab} className="mobile-nav" />
       </footer>
-    </div>
+      {confirmation && <ConfirmDialog message={t(confirmation.question)} finish={accepted => {
+        setConfirmation(null)
+        confirmation.resolve(accepted)
+      }} />}
+    </div></LocaleContext.Provider>
   )
 }
 

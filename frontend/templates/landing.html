@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8faf8">
+    <meta name="description" content="{{landingDescription}}">
+    <link rel="icon" type="image/svg+xml" href="/gofti-logo-gofa.svg">
+    <link rel="stylesheet" href="/src/site.css">
+    <title>{{landingTitle}}</title>
+    {{alternateLinks}}
+  </head>
+  <body>
+    <script type="module" src="/src/site-language.ts"></script>
+    <a class="site-skip" href="#contenu">{{skip}}</a>
+    <header class="site-header">
+      <div class="site-wrap site-header-inner">
+        <a href="{{base}}/" aria-label="{{brand}}"><img src="{{logo}}" alt="" width="{{headerLogoWidth}}" height="40"></a>
+        <nav aria-label="{{siteNav}}">
+          <a href="#fonctionnement">{{how}}</a>
+          <a href="{{base}}/donnees/">{{data}}</a>
+        </nav>
+        {{languageSwitch}}
+        <a class="site-button site-button-small" href="{{base}}/app/">{{open}} <span class="site-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="contenu">
+      <section class="site-hero">
+        <div class="site-wrap hero-grid">
+          <div class="hero-copy">
+            <p class="site-label"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-pin"></use></svg> {{market}}</p>
+            <h1>{{heroFirst}}<br> <em>{{heroSecond}}</em></h1>
+            <p>{{pitch}}</p>
+            <div class="site-actions">
+              <a class="site-button" href="{{base}}/app/">{{try}} <span class="site-arrow" aria-hidden="true">↗</span></a>
+              <a class="site-button site-button-outline" href="{{base}}/donnees/">{{priceGuide}}</a>
+            </div>
+            <p class="site-demo"><span aria-hidden="true"></span> {{demo}}</p>
+          </div>
+          <figure class="hero-visual">
+            <picture>
+              <source media="(max-width: 44rem)" srcset="/media/gofti-market-640.webp">
+              <img src="/media/gofti-market.webp" width="1040" height="780" alt="{{marketAlt}}" fetchpriority="high">
+            </picture>
+            <figcaption class="hero-receipt">
+              <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-basket"></use></svg></span>
+              <span><strong>{{sampleBasket}}</strong><small>{{estimated}}</small></span>
+              <strong class="receipt-price"><bdi>{{sampleAmount}}</bdi></strong>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="site-wrap site-section" id="fonctionnement">
+        <div class="section-heading">
+          <h2>{{fromList}}</h2>
+          <p>{{daily}}</p>
+        </div>
+        <div class="site-card-grid">
+          <article class="site-card">
+            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-search"></use></svg></span>
+            <h3>{{find}}</h3>
+            <p>{{findDescription}}</p>
+          </article>
+          <article class="site-card">
+            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-basket"></use></svg></span>
+            <h3>{{estimate}}</h3>
+            <p>{{estimateDescription}}</p>
+          </article>
+          <article class="site-card">
+            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-clock"></use></svg></span>
+            <h3>{{retrieve}}</h3>
+            <p>{{retrieveDescription}}</p>
+          </article>
+        </div>
+      </section>
+      <section class="site-wrap site-section site-roadmap">
+        <div class="roadmap-panel">
+          <div>
+            <h2>{{next}}</h2>
+            <p>{{pilot}}</p>
+            <a class="site-button site-button-on-dark" href="{{base}}/donnees/">{{discoverSource}} <span class="site-arrow" aria-hidden="true">↗</span></a>
+          </div>
+          <ul>
+            <li><strong>{{validPrices}}</strong><p>{{validPricesDescription}}</p></li>
+            <li><strong>{{newCities}}</strong><p>{{newCitiesDescription}}</p></li>
+            <li><strong>{{newData}}</strong><p>{{newDataDescription}}</p></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-wrap site-footer-inner">
+        <a href="{{base}}/" aria-label="{{brand}}"><img src="{{logo}}" alt="" width="{{footerLogoWidth}}" height="33" loading="lazy"></a>
+        <a href="{{base}}/donnees/">{{aboutData}}</a>
+        <a href="{{base}}/app/">{{openApp}} <span class="site-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+  </body>
+</html>

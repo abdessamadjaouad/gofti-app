@@ -2,8 +2,9 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   build: {
-    // Build three real HTML pages so direct links work on the static server.
-    rolldownOptions: { input: ['index.html', 'app/index.html', 'donnees/index.html'] },
+    // Build static locale entries and the neutral URLs used by old bookmarks.
+    rolldownOptions: { input: ['', 'fr/', 'ar/'].flatMap(prefix =>
+      ['', 'app/', 'donnees/'].map(page => prefix + page + 'index.html')) },
   },
   server: {
     port: 5173,

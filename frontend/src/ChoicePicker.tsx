@@ -1,5 +1,6 @@
 import { useId, useRef } from 'preact/hooks'
 import { Icon } from './Icon'
+import { useCopy } from './locale'
 
 interface Choice<T extends string | number> {
   value: T
@@ -8,16 +9,18 @@ interface Choice<T extends string | number> {
 }
 
 // The native dialog supplies keyboard focus, Escape and a modal backdrop.
-// We style the options ourselves so city and appearance can share one picker.
-export function ChoicePicker<T extends string | number>({ label, title, icon, value, options, disabled, onChange }: {
+// We style the options ourselves so city, category and appearance share one picker.
+export function ChoicePicker<T extends string | number>({ label, title, icon, chevron = 'chevron', value, options, disabled, onChange }: {
   label: string
   title: string
-  icon: 'pin' | 'gear'
+  icon: 'pin' | 'gear' | 'filter'
+  chevron?: 'chevron' | 'chevron-down'
   value?: T
   options: Choice<T>[]
   disabled: boolean
   onChange: (value: T) => void
 }) {
+  const { t } = useCopy()
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const selected = options.find(option => option.value === value)
@@ -26,7 +29,7 @@ export function ChoicePicker<T extends string | number>({ label, title, icon, va
       onClick={() => dialog.current?.showModal()}>
       <span class="option-icon"><Icon name={icon} /></span>
       <span class="option-copy"><small>{label}</small><strong>{selected?.label ?? title}</strong></span>
-      <Icon name="chevron" />
+      <Icon name={chevron} />
     </button>
     <dialog class="choice-dialog" ref={dialog} aria-labelledby={titleId} onClick={event => {
       if (event.target === event.currentTarget) dialog.current?.close()
@@ -35,7 +38,7 @@ export function ChoicePicker<T extends string | number>({ label, title, icon, va
         <div class="choice-header">
           <h2 id={titleId}>{title}</h2>
           <button type="button" class="text-button" onClick={event => event.currentTarget.closest('dialog')?.close()}>
-            Fermer
+            {t('close')}
           </button>
         </div>
         <ul class="choice-list">

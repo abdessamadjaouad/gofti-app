@@ -2,7 +2,7 @@
 // provides the accessible name.
 export function Icon({ name }: {
   name: 'home' | 'basket' | 'clock' | 'gear' | 'plus' | 'search' | 'pin' | 'arrow'
-    | 'chevron' | 'check' | 'info' | 'phone'
+    | 'chevron' | 'chevron-down' | 'filter' | 'check' | 'info' | 'phone'
 }) {
-  return <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href={'/icons.svg#i-' + name} /></svg>
+  return <svg class={name === 'arrow' || name === 'chevron' ? 'icon icon-directional' : 'icon'} aria-hidden="true" viewBox="0 0 24 24"><use href={'/icons.svg#i-' + name} /></svg>
 }

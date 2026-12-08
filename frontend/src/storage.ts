@@ -26,6 +26,7 @@ function integer(value: unknown, minimum: number): value is number {
 // quantity for a known price. A null price can still be saved.
 function validLine(line: unknown): line is BasketLine {
   return record(line) && integer(line.id, 1) && typeof line.name === 'string'
+    && (line.name_ar == null || typeof line.name_ar === 'string')
     && ['g', 'ml', 'piece'].includes(String(line.unit)) && integer(line.quantity, 1)
     && integer(line.reference_period, 1)
     && (line.image_url == null || typeof line.image_url === 'string')
@@ -37,7 +38,9 @@ function validLine(line: unknown): line is BasketLine {
 function validBasket(value: unknown): value is Basket {
   return record(value) && record(value.city) && integer(value.city.id, 1)
     && typeof value.city.name === 'string' && integer(value.city.reference_year, 1)
+    && (value.city.name_ar == null || typeof value.city.name_ar === 'string')
     && typeof value.source === 'string'
+    && (value.source_ar == null || typeof value.source_ar === 'string')
     && (value.datasetVersion === undefined || typeof value.datasetVersion === 'string')
     && Array.isArray(value.lines) && value.lines.every(validLine)
 }

@@ -27,10 +27,10 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return
   const url = new URL(event.request.url)
   if (url.origin !== self.location.origin) return
-  if (event.request.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/app/')) {
-    // The app shell opens offline. Cache the landing entry too so an old
-    // bookmark like /#panier can still redirect into the installed app.
-    event.respondWith(caches.match(url.pathname + 'index.html', { cacheName }).then(response => response ?? fetch(event.request)))
+  const entry = url.pathname + 'index.html'
+  if (event.request.mode === 'navigate' && shell.includes(entry)) {
+    // Both localized shells and legacy redirects must work offline.
+    event.respondWith(caches.match(entry, { cacheName }).then(response => response ?? fetch(event.request)))
   } else if (shell.includes(url.pathname)) {
     event.respondWith(caches.match(url.pathname, { cacheName }).then(response => response ?? fetch(event.request)))
   } else if (url.pathname.startsWith('/images/') && event.request.destination === 'image') {

@@ -1,14 +1,17 @@
 export interface City {
   id: number
   name: string
+  name_ar?: string | null
   reference_year: number
 }
 
 export interface Product {
   id: number
   name: string
+  name_ar?: string | null
   slug: string
   category: string
+  category_ar?: string | null
   unit: 'g' | 'ml' | 'piece'
   reference_quantity: number | null
   price_milli_mad: number | null
@@ -20,6 +23,7 @@ export interface Product {
 export interface Category {
   id: number
   name: string
+  name_ar?: string | null
 }
 
 export const catalogPageSize = 12
@@ -37,6 +41,7 @@ export function searchProducts(city: number, query: string, category: string, pa
 
 export interface Publication {
   source: string
+  source_ar?: string | null
   publication_date: string
   dataset_version: string
 }

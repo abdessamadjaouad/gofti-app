@@ -1,104 +1,13 @@
 <!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f8faf8">
-    <meta name="description" content="Préparez vos courses avec Gofti. Composez votre panier, estimez son coût et retrouvez vos listes sur votre appareil.">
-    <link rel="icon" type="image/svg+xml" href="/gofti-logo-gofa.svg">
-    <link rel="stylesheet" href="/src/site.css">
-    <title>Gofti · Préparez le budget de vos courses</title>
-    <script>
-      // Old tab bookmarks and previously installed copies still start at /.
-      if (location.protocol !== 'file:' &&
-          (/^#(accueil|panier|historique|plus)$/.test(location.hash) ||
-           (!location.hash && matchMedia('(display-mode: standalone)').matches))) {
-        location.replace('/app/' + location.hash)
-      }
-    </script>
-  </head>
-  <body>
-    <a class="site-skip" href="#contenu">Aller au contenu</a>
-    <header class="site-header">
-      <div class="site-wrap site-header-inner">
-        <a href="/" aria-label="Gofti, accueil"><img src="/gofti-logo.svg" alt="" width="132" height="40"></a>
-        <nav aria-label="Navigation du site">
-          <a href="#fonctionnement">Comment ça marche</a>
-          <a href="/donnees/">Les données</a>
-        </nav>
-        <a class="site-button site-button-small" href="/app/">Ouvrir Gofti <span aria-hidden="true">↗</span></a>
-      </div>
-    </header>
-    <main id="contenu">
-      <section class="site-hero">
-        <div class="site-wrap hero-grid">
-          <div class="hero-copy">
-            <p class="site-label"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-pin"></use></svg> Pour vos courses au Maroc</p>
-            <h1>Faites votre panier.<br> <em>Prévoyez le budget.</em></h1>
-            <p>Du pain aux légumes, choisissez vos produits et leurs quantités. Gofti vous donne une estimation en dirhams avant de partir faire vos courses.</p>
-            <div class="site-actions">
-              <a class="site-button" href="/app/">Essayer Gofti <span aria-hidden="true">↗</span></a>
-              <a class="site-button site-button-outline" href="/donnees/">Comprendre les prix</a>
-            </div>
-            <p class="site-demo"><span aria-hidden="true"></span> Démonstration avec des prix fictifs</p>
-          </div>
-          <figure class="hero-visual">
-            <picture>
-              <source media="(max-width: 44rem)" srcset="/media/gofti-market-640.webp">
-              <img src="/media/gofti-market.webp" width="1040" height="780" alt="Panier de marché garni de légumes, d’agrumes et de pain" fetchpriority="high">
-            </picture>
-            <figcaption class="hero-receipt">
-              <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-basket"></use></svg></span>
-              <span><strong>Panier d’exemple</strong><small>Total estimé</small></span>
-              <strong class="receipt-price">10,50&nbsp;MAD</strong>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-      <section class="site-wrap site-section" id="fonctionnement">
-        <div class="section-heading">
-          <h2>De la liste au budget</h2>
-          <p>Un outil pour les courses du quotidien, sur téléphone et sur ordinateur.</p>
-        </div>
-        <div class="site-card-grid">
-          <article class="site-card">
-            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-search"></use></svg></span>
-            <h3>Trouvez vos produits</h3>
-            <p>Choisissez votre ville, cherchez un produit ou explorez les rayons du catalogue.</p>
-          </article>
-          <article class="site-card">
-            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-basket"></use></svg></span>
-            <h3>Estimez votre panier</h3>
-            <p>Ajustez les quantités et voyez le total évoluer. Gofti indique clairement les prix indisponibles.</p>
-          </article>
-          <article class="site-card">
-            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-clock"></use></svg></span>
-            <h3>Retrouvez vos estimations</h3>
-            <p>Enregistrez un panier sur votre appareil et réutilisez la liste lors de vos prochaines courses.</p>
-          </article>
-        </div>
-      </section>
-      <section class="site-wrap site-section site-roadmap">
-        <div class="roadmap-panel">
-          <div>
-            <h2>La suite de Gofti</h2>
-            <p>Le premier pilote se prépare à Casablanca.</p>
-            <a class="site-button site-button-on-dark" href="/donnees/">Découvrir la source des données <span aria-hidden="true">↗</span></a>
-          </div>
-          <ul>
-            <li><strong>Des prix de référence validés</strong><p>Le pilote démarrera avec des relevés du Haut-Commissariat au Plan vérifiés par ville, produit et unité.</p></li>
-            <li><strong>De nouvelles villes</strong><p>Nous prévoyons d’ajouter les villes progressivement, selon les données disponibles et validées.</p></li>
-            <li><strong>Des données actualisées</strong><p>Les nouvelles données vérifiées pourront arriver dans Gofti au fil des publications.</p></li>
-          </ul>
-        </div>
-      </section>
-    </main>
-    <footer class="site-footer">
-      <div class="site-wrap site-footer-inner">
-        <a href="/" aria-label="Gofti, accueil"><img src="/gofti-logo.svg" alt="" width="108" height="33" loading="lazy"></a>
-        <a href="/donnees/">À propos des données</a>
-        <a href="/app/">Ouvrir l’application <span aria-hidden="true">↗</span></a>
-      </div>
-    </footer>
-  </body>
+<html lang="fr-MA" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gofti</title>
+  <script src="/locale-redirect.js" data-page="landing"></script>
+</head>
+<body>
+  <a href="/fr/" lang="fr">Français</a>
+  <a href="/ar/" lang="ar" dir="rtl">العربية</a>
+</body>
 </html>

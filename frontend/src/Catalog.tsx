@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'preact/hooks'
 import { catalogPageSize, searchProducts, type Category, type Product } from './api'
 import { displayUnit, lineCents, money, quantityText } from './basket'
+import { ChoicePicker } from './ChoicePicker'
 import { Icon } from './Icon'
 import { ProductPhoto } from './ProductPhoto'
+import { localizedName, useCopy } from './locale'
 
 interface Props {
   cityId: number
@@ -23,6 +25,7 @@ interface CatalogResult {
 // Keep search state here because only the catalog uses it. Wait briefly after typing,
 // and cancel obsolete requests so older results cannot replace newer ones.
 export function Catalog({ cityId, categories, busy, add }: Props) {
+  const { locale, t } = useCopy()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const [page, setPage] = useState(0)
@@ -70,40 +73,41 @@ export function Catalog({ cityId, categories, busy, add }: Props) {
 
   return <>
     <div class="catalog-filters">
-      <label class="search"><Icon name="search" /><input type="search" aria-label="Rechercher un produit"
-        placeholder="Rechercher un produit…" value={query} maxLength={200}
+      <label class="search"><Icon name="search" /><input type="search" dir="auto" aria-label={t('search')}
+        placeholder={t('searchHint')} value={query} maxLength={200}
         onInput={e => { resetPages(); setQuery(e.currentTarget.value) }} /></label>
-      <label class="field">
-        <span>Catégorie</span>
-        <select value={category} onChange={e => { resetPages(); setCategory(e.currentTarget.value) }}>
-          <option value="">Toutes les catégories</option>
-          {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>
-      </label>
+      <ChoicePicker label={t('category')} title={t('chooseCategory')} icon="filter" chevron="chevron-down"
+        value={category} disabled={categories.length === 0}
+        options={[
+          { value: '', label: t('allCategories') },
+          ...categories.map(item => ({ value: String(item.id), label: localizedName(locale, item) })),
+        ]}
+        onChange={value => { resetPages(); setCategory(value) }} />
     </div>
-    <h2>Produits</h2>
+    <h2>{t('products')}</h2>
     {current?.items.length ? <ul class="products">{current.items.map(product => {
           const quantity = product.reference_quantity
           const price = quantity === null ? null : lineCents({ ...product, quantity })
+          const name = localizedName(locale, product, 'product')
           return <li key={product.id} class="product">
-            <ProductPhoto name={product.name} url={product.image_url} />
-            <div class="product-copy"><small>{product.category}</small><strong>{product.name}</strong>
-              {price === null || quantity === null ? <span class="missing">Prix indisponible</span> :
-                <span class="price">{money(price)} <small>/ {quantityText(quantity, product.unit)} {displayUnit(product.unit)}</small></span>}
+            <ProductPhoto name={name} url={product.image_url} />
+            <div class="product-copy"><small>{localizedName(locale, { name: product.category, name_ar: product.category_ar })}</small><strong>{name}</strong>
+              {price === null || quantity === null ? <span class="missing">{t('missingPrice')}</span> :
+                <span class="price"><bdi>{money(price, locale)}</bdi> <small>/ <bdi>{quantityText(quantity, product.unit)} {displayUnit(product.unit, locale)}</bdi></small></span>}
             </div>
-            <button class="add" disabled={busy} aria-label={'Ajouter ' + product.name} onClick={() => add(product)}><Icon name="plus" /></button>
+            <button class="add" disabled={busy} aria-label={t('addProduct', { product: name })} onClick={() => add(product)}><Icon name="plus" /></button>
           </li>
     })}</ul> : null}
     <div class="catalog-more">
       <div role="status">
-        {loading ? (page > 0 ? 'Chargement de la suite…' : 'Chargement des produits…')
-          : current?.failed ? (page > 0 ? 'Impossible de charger la suite du catalogue.' : 'Le catalogue est indisponible.')
-          : !current?.items.length ? 'Aucun produit trouvé.'
-          : page > 0 ? current.items.length + ' produits affichés' : ''}
+        {loading ? (page > 0 ? t('loadingMore') : t('loadingProducts'))
+          : current?.failed ? (page > 0 ? t('pageError') : t('catalogueError'))
+          : !current?.items.length ? t('noProducts')
+          : page > 0 ? t('results', { count: current.items.length }) : ''}
       </div>
-      {!loading && current?.failed && <button class="secondary" onClick={() => setAttempt(attempt + 1)}>Réessayer</button>}
+      {!loading && current?.failed && <button class="secondary" onClick={() => setAttempt(attempt + 1)}>{t('retry')}</button>}
       {current?.hasMore && <button class="secondary" disabled={loading} onClick={() => setPage(page + 1)}>
-        Voir plus <Icon name="plus" />
+        {t('more')} <Icon name="plus" />
       </button>}
     </div>
   </>

@@ -1,0 +1,350 @@
+{
+  "1": [
+    "Carottes — Muscates",
+    "الجزر — موسكا"
+  ],
+  "2": [
+    "Tomates — Grosses",
+    "الطماطم — حجم كبير"
+  ],
+  "3": [
+    "Pomme de terre — Rouge",
+    "البطاطس — حمراء"
+  ],
+  "4": [
+    "Oignons — Secs",
+    "البصل — جاف (يابس)"
+  ],
+  "5": [
+    "Choux-fleurs — Tout-venant",
+    "القرنبيط — خليط"
+  ],
+  "6": [
+    "Oranges — Navels",
+    "البرتقال — النافيل"
+  ],
+  "7": [
+    "Bananes — Locales",
+    "الموز — محلي"
+  ],
+  "8": [
+    "Pomme — Golden locale",
+    "التفاح — كولدن محلية"
+  ],
+  "9": [
+    "Poulet — Roumi préparé",
+    "دجاج رومي مذبوح"
+  ],
+  "10": [
+    "Sardines — Petit",
+    "السردين — حجم صغير"
+  ],
+  "11": [
+    "Couscouss — En paquet à base de blé",
+    "الكسكس — معلب من القمح الخالص"
+  ],
+  "12": [
+    "Pain — Baguette",
+    "الخبز — باكيط"
+  ],
+  "13": [
+    "Pates alimentaires — Spaghetti aux oeufs",
+    "عجائن غدائية — سباكيتي بالبيض"
+  ],
+  "14": [
+    "Lentilles — En vrac",
+    "العدس — غير معلب"
+  ],
+  "15": [
+    "Lait frais — Pasteurisé",
+    "الحليب الطري — مبستر"
+  ],
+  "16": [
+    "Oeufs — Oeufs industriels",
+    "بيض صناعي"
+  ],
+  "17": [
+    "Yaourt — Vanille",
+    "يوغورت — فانيلا"
+  ],
+  "18": [
+    "Eaux minerales — Non gazeuses",
+    "المياه المعدنية — غير غازية"
+  ],
+  "19": [
+    "Abats — Foie",
+    "السلابة — كبد"
+  ],
+  "20": [
+    "Poulet — Roumi sur pied",
+    "دجاج رومي حي"
+  ],
+  "21": [
+    "Viande de boeuf — Avec os",
+    "لحم البقر — بالعظم"
+  ],
+  "22": [
+    "Viande de boeuf — Sans os",
+    "لحم البقر — بدون عظم"
+  ],
+  "23": [
+    "Viande de boeuf — Viande hachée",
+    "لحم البقر — كفتة"
+  ],
+  "24": [
+    "Viande de mouton — Avec os",
+    "لحم الغنم — بالعظم"
+  ],
+  "25": [
+    "Viande de mouton — Côtelettes",
+    "لحم الغنم — ضلوع الغنم"
+  ],
+  "26": [
+    "Crevettes — Roses",
+    "الأربيان — وردي"
+  ],
+  "27": [
+    "Merlan — Petit",
+    "الميرلان — حجم صغير"
+  ],
+  "28": [
+    "Merlan — Moyen",
+    "الميرلان — حجم متوسط"
+  ],
+  "29": [
+    "Pageot — Petit",
+    "الباجو — حجم صغير"
+  ],
+  "30": [
+    "Pageot — Moyen",
+    "الباجو — حجم متوسط"
+  ],
+  "31": [
+    "Sardines — Gros",
+    "السردين — حجم كبير"
+  ],
+  "32": [
+    "Sole — Petit",
+    "سمك موسى — صغير"
+  ],
+  "33": [
+    "Sole — Moyen",
+    "سمك موسى — متوسط"
+  ],
+  "34": [
+    "Carottes — Tout-venant",
+    "الجزر — خليط"
+  ],
+  "35": [
+    "Haricots frais — Tout-venant",
+    "اللوبية الطرية — خليط"
+  ],
+  "36": [
+    "Navet — Blanc",
+    "الفجل — أبيض"
+  ],
+  "37": [
+    "Oignons — Verts",
+    "البصل — أخضر"
+  ],
+  "38": [
+    "Pomme de terre — Blanche",
+    "البطاطس — بيضاء"
+  ],
+  "39": [
+    "Salade — Laitue",
+    "سلطة — خس"
+  ],
+  "40": [
+    "Tomates — Petites",
+    "الطماطم — حجم صغير"
+  ],
+  "41": [
+    "Oranges — Valencia",
+    "البرتقال — فلانسيا"
+  ],
+  "42": [
+    "Pomme — Délicieuse locale",
+    "التفاح — دليسيوز محلية"
+  ],
+  "43": [
+    "Menthe — Tout-venant",
+    "النعناع — خليط"
+  ],
+  "44": [
+    "Blé dur — Local",
+    "القمح الصلب — المحلي"
+  ],
+  "45": [
+    "Blé tendre — Local",
+    "القمح الطري — المحلي"
+  ],
+  "46": [
+    "Couscouss — En vrac à base de blé",
+    "الكسكس — غير معلب من القمح الخالص"
+  ],
+  "47": [
+    "Farine — De blé dur",
+    "الدقيق — من القمح الصلب"
+  ],
+  "48": [
+    "Farine — De luxe",
+    "الدقيق — الممتاز"
+  ],
+  "49": [
+    "Pain — Rond de blé tendre",
+    "خبز دائري من القمح الطري"
+  ],
+  "50": [
+    "Pain — Rond de blé dur",
+    "خبز دائري من القمح الصلب"
+  ],
+  "51": [
+    "Viennoiserie — Croissant",
+    "معجنات — هلالية"
+  ],
+  "52": [
+    "Viennoiserie — Petit-pain au chocolat",
+    "معجنات — خبيزة بالشكولاطة"
+  ],
+  "53": [
+    "Riz — Grain long en vrac",
+    "أرز طويل غير معلب"
+  ],
+  "54": [
+    "Riz — Grain court en vrac",
+    "أرز قصير غيرمعلب"
+  ],
+  "55": [
+    "Lait concentre — Nestlé",
+    "الحليب المركز — نسلي"
+  ],
+  "56": [
+    "Lait en poudre — Nido",
+    "الحليب المسحوق — نيدو"
+  ],
+  "57": [
+    "Yaourt — Raïbi",
+    "يوغورت — رايبي"
+  ],
+  "58": [
+    "Beurre — Industriel en vrac",
+    "الزبدة — صناعية غير معلبة"
+  ],
+  "59": [
+    "Beurre — Beldi",
+    "الزبدة — طبيعية (بلدية)"
+  ],
+  "60": [
+    "Huile de table — Huile d'olives en vrac",
+    "زيت الزيتون غير معلب"
+  ],
+  "61": [
+    "Huile de table — Huile d'arachides",
+    "زيت الفول السوداني"
+  ],
+  "62": [
+    "Feves seches — Entières",
+    "الفول الجاف — كامل"
+  ],
+  "63": [
+    "Feves seches — Concassées",
+    "الفول الجاف — مكسر"
+  ],
+  "64": [
+    "Haricots secs — Blancs",
+    "اللوبية الجافة — بيضاء"
+  ],
+  "65": [
+    "Poids-chiches — Gros",
+    "الحمص — كبير"
+  ],
+  "66": [
+    "Poids-chiches — Tout-venant",
+    "الحمص — خليط"
+  ],
+  "67": [
+    "Concentré de tomates — Boîte de 1 kg",
+    "مركز الطماطم — علبة 1كلغ"
+  ],
+  "68": [
+    "Concentré de tomates — Boîte de 70 g",
+    "مركز الطماطم — علبة 70 غ"
+  ],
+  "69": [
+    "Olives — Vertes",
+    "الزيتون — أخضر"
+  ],
+  "70": [
+    "Olives — Rouges",
+    "الزيتون — أحمر"
+  ],
+  "71": [
+    "Olives — Noires",
+    "الزيتون — أسود"
+  ],
+  "72": [
+    "Raisins secs — Blancs",
+    "الزبيب الجاف — أبيض"
+  ],
+  "73": [
+    "Raisins secs — Noirs",
+    "الزبيب الجاف — أسود"
+  ],
+  "74": [
+    "Sucre — En morceaux",
+    "السكر — مقطع"
+  ],
+  "75": [
+    "Sucre — En semoule",
+    "السكر — مسحوق (سنيدة)"
+  ],
+  "76": [
+    "Sucre — En pain",
+    "السكر — قالب"
+  ],
+  "77": [
+    "Café — En vrac ordinaire",
+    "البن — غير معلب عادية"
+  ],
+  "78": [
+    "Eaux minerales — Gazeuses",
+    "المياه المعدنية — غازية"
+  ],
+  "79": [
+    "Limonade — Coca-cola",
+    "المشروبات الغازية — كوكا كولا"
+  ],
+  "80": [
+    "Limonade — Fanta orange",
+    "المشروبات الغازية — فانتا برتقال"
+  ],
+  "81": [
+    "Limonade — Blanche",
+    "المشروبات الغازية — بيضاء"
+  ],
+  "82": [
+    "Limonade — Schweppes tonic",
+    "المشروبات الغازية — شويبس طونيك"
+  ],
+  "83": [
+    "Butane — Camping-gaz",
+    "الغاز (بوطان) — كومبين كاز"
+  ],
+  "84": [
+    "Butane — But-à-gaz",
+    "الغاز (بوطان) — بوطاكاز"
+  ],
+  "85": [
+    "Détergent — Pour lessive à la machine",
+    "مواد التنظيف — الغسيل بالآلة (علبة)"
+  ],
+  "86": [
+    "Détergent — Pour lessive à la main en paquet",
+    "مواد التنظيف — الغسيل باليد (علبة)"
+  ],
+  "87": [
+    "Détergent — Pour lessive à la main en sachet",
+    "مواد التنظيف — الغسيل باليد(كيس)"
+  ]
+}

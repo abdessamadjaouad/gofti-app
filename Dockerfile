@@ -1,8 +1,12 @@
 FROM node:24-bookworm-slim AS web
 WORKDIR /build/frontend
+# npm installs the pinned RTL checker from a Git commit.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git \
+    && rm -rf /var/lib/apt/lists/*
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+ARG GOFTI_PUBLIC_URL
 RUN npm run build
 
 FROM python:3.14-slim-bookworm AS app

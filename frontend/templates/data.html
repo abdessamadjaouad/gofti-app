@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8faf8">
+    <meta name="description" content="{{dataPageDescription}}">
+    <link rel="icon" type="image/svg+xml" href="/gofti-logo-gofa.svg">
+    <link rel="stylesheet" href="/src/site.css">
+    <title>{{dataPageTitle}}</title>
+    {{alternateLinks}}
+  </head>
+  <body>
+    <script type="module" src="/src/site-language.ts"></script>
+    <a class="site-skip" href="#contenu">{{skip}}</a>
+    <header class="site-header">
+      <div class="site-wrap site-header-inner">
+        <a href="{{base}}/" aria-label="{{brand}}"><img src="{{logo}}" alt="" width="{{headerLogoWidth}}" height="40"></a>
+        <nav aria-label="{{siteNav}}">
+          <a href="{{base}}/#fonctionnement">{{how}}</a>
+          <a href="{{base}}/donnees/" aria-current="page">{{data}}</a>
+        </nav>
+        {{languageSwitch}}
+        <a class="site-button site-button-small" href="{{base}}/app/">{{open}} <span class="site-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="contenu">
+      <section class="site-hero data-hero">
+        <div class="site-wrap hero-grid">
+          <div class="hero-copy">
+            <a class="site-back" href="{{base}}/"><span class="site-arrow" aria-hidden="true">←</span> {{backHome}}</a>
+            <h1>{{dataHeadingFirst}}<br> <em>{{dataHeadingSecond}}</em></h1>
+            <p>{{dataPitch}}</p>
+            <p class="site-demo"><span aria-hidden="true"></span> {{dataDemo}}</p>
+          </div>
+          <aside class="data-source" aria-labelledby="pilot-source">
+            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-info"></use></svg></span>
+            <h2 id="pilot-source">{{dataCard}}</h2>
+            <dl>
+              <div><dt>{{city}}</dt><dd>{{casa}}</dd></div>
+              <div><dt>{{year}}</dt><dd>2024</dd></div>
+              <div><dt>{{publication}}</dt><dd>{{publicationName}}</dd></div>
+              <div><dt>{{reference}}</dt><dd>{{table}}</dd></div>
+            </dl>
+            <a href="https://www.hcp.ma/downloads/">{{sourceLink}} <span class="site-arrow" aria-hidden="true">↗</span></a>
+          </aside>
+        </div>
+      </section>
+      <section class="site-wrap site-section">
+        <div class="section-heading">
+          <h2>{{fromSource}}</h2>
+          <p>{{priceFactors}}</p>
+        </div>
+        <div class="site-card-grid">
+          <article class="site-card">
+            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-info"></use></svg></span>
+            <h3>{{hcpTitle}}</h3>
+            <p>{{hcpDescription}}</p>
+            <a href="https://www.hcp.ma/">{{hcpSite}} <span class="site-arrow" aria-hidden="true">↗</span></a>
+          </article>
+          <article class="site-card">
+            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-check"></use></svg></span>
+            <h3>{{surveys}}</h3>
+            <p>{{surveysDescription}}</p>
+          </article>
+          <article class="site-card">
+            <span class="site-icon-tile"><svg class="site-icon" aria-hidden="true"><use href="/icons.svg#i-basket"></use></svg></span>
+            <h3>{{calculation}}</h3>
+            <p>{{calculationDescription}}</p>
+          </article>
+        </div>
+      </section>
+      <section class="site-wrap site-section site-roadmap">
+        <div class="roadmap-panel data-example">
+          <div>
+            <h2>{{example}}</h2>
+            <p>{{exampleDescription}}</p>
+            <a class="site-button site-button-on-dark" href="{{base}}/app/">{{tryBasket}} <span class="site-arrow" aria-hidden="true">↗</span></a>
+          </div>
+          <div class="example-total"><span>{{exampleFormula}}</span><strong><bdi>{{exampleAmount}}</bdi></strong></div>
+        </div>
+      </section>
+      <section id="credits" class="site-wrap site-section">
+        <div class="site-card">
+          <h2>{{credits}}</h2>
+          <p>{{creditsDescription}}</p>
+          <a href="/images/credits.txt">{{creditsLink}}</a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-wrap site-footer-inner">
+        <a href="{{base}}/" aria-label="{{brand}}"><img src="{{logo}}" alt="" width="{{footerLogoWidth}}" height="33" loading="lazy"></a>
+        <a href="{{base}}/donnees/" aria-current="page">{{aboutData}}</a>
+        <a href="{{base}}/app/">{{openApp}} <span class="site-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+  </body>
+</html>
