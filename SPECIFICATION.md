@@ -9,7 +9,7 @@
 | Source | Gofti_Cahier_des_charges_v2.0.pdf |
 | Team | 1 Software Engineer, 1 Data Engineer |
 | Audience | Developers, maintainers and coding agents |
-| Market / UI language | Morocco / French |
+| Market / UI languages | Morocco / French and Moroccan Arabic |
 
 ## 0. How to use this specification
 
@@ -25,7 +25,7 @@ This file is the implementation-oriented English counterpart of the Gofti v2.0 c
 2. Implement only the requested MVP scope. Prefer the simplest correct implementation and reuse existing code when appropriate.
 3. Apply Clean Code, Clean Architecture, SOLID, KISS, YAGNI, DRY and separation of concerns pragmatically. Keep business rules independent of the UI, HTTP and storage mechanisms. Do not create unnecessary layers, interfaces or abstractions.
 4. Preserve the selected stack. Do not introduce dependencies or change architecture without a concrete justification. Significant scope or architecture changes require approval from both project owners and an update to the specification.
-5. Use English for code, identifiers and technical documentation. Use French for all user-facing content.
+5. Use English for code, identifiers and technical documentation. Localize shopper-facing text in French and Moroccan Arabic.
 6. Add or update tests for critical behavior. Run relevant tests, type checks and builds where available; report failures or checks not performed.
 7. Never present fixtures, mock prices or generated data as authentic HCP data. Keep test data clearly separated from production data.
 8. Document setup, testing, deployment, important decisions and mobile performance implications. Do not hardcode secrets.
@@ -45,7 +45,7 @@ Gofti is a free mobile-first web application for Moroccan consumers who want to 
 
 ### Target users
 
-Moroccan households, families, students and consumers planning food expenditure. No registration or payment is required. The MVP interface is exclusively in French.
+Moroccan households, families, students and consumers planning food expenditure. No registration or payment is required. The website and app offer French and Moroccan Arabic under equivalent locale URLs.
 
 ### In scope
 
@@ -53,7 +53,7 @@ City selection, product catalog, text search, category filters, real product pho
 
 ### Out of scope
 
-User accounts, cloud synchronization, automatic geolocation, barcode scanning, voice search, AI features, merchant or supermarket comparisons, real-time prices, native mobile apps, push notifications, payments, advanced monthly budgeting, administration UI, internationalization and microservices.
+User accounts, cloud synchronization, automatic geolocation, barcode scanning, voice search, AI features, merchant or supermarket comparisons, real-time prices, native mobile apps, push notifications, payments, advanced monthly budgeting, administration UI, languages beyond French and Moroccan Arabic, and microservices.
 
 ### Data feasibility gate
 
@@ -83,7 +83,7 @@ All requirements below are mandatory for the MVP baseline.
 
 ### 3.1 Screens
 
-Use a persistent bottom navigation bar with four French labels.
+Use a persistent bottom navigation bar with four localized labels. Keep the active view and local basket when shoppers switch languages. Mirror reading direction and directional controls in Arabic.
 
 | Screen | Content |
 | --- | --- |

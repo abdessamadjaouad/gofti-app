@@ -1,6 +1,6 @@
 # Gofti App development plan
 
-**Start here.** Build a French mobile app in which someone in Casablanca can find a grocery product, estimate a basket in MAD and save it on their phone. The first working version will exercise that entire flow with clearly labeled synthetic data. The pilot release will use a validated HCP snapshot.
+**Start here.** Build a mobile app in which someone in Casablanca can find a grocery product, estimate a basket in MAD and save it on their phone in French or Moroccan Arabic. The demo uses clearly labeled synthetic data. The pilot release will use a validated HCP snapshot.
 
 ## How to use this plan
 
@@ -10,11 +10,11 @@
 - Before starting work, pick a milestone below and name the behavior and requirement IDs in the task. When a milestone passes, check it off and add a link beside it to the merged change and test or release evidence. Record outstanding failures. A checkbox means the exit check passed.
 - If code, a fixture or a proposal disagrees with the specification, record the discrepancy here before relying on it. For an approved change, update the affected spec, contract version, tests and this plan together. Keep the spec synchronized across the two repos and reference the same approved contract version in both.
 
-**Current state.** FastAPI serves the demo catalog with fictional prices for 18 products in five cities. A user can search for products, estimate a basket and reopen it and saved estimates in the same browser. See [local setup](DEVELOPMENT.md#start-the-app). Both engineers still need to review the [three verified HCP observations](contracts/examples/casablanca-2024.source-sample.json) against the [draft SQLite schema](contracts/snapshot.draft.sql). The ETL repo extracts the 2020–2025 HCP workbooks. Casablanca retail prices with units come from Table 17-21.
+**Current state.** FastAPI serves the demo catalog with fictional prices for 87 products in five cities. A user can search for products, estimate a basket and reopen it and saved estimates in the same browser. See [local setup](DEVELOPMENT.md#start-the-app). Both engineers still need to review the [bilingual HCP source mapping](docs/casablanca-bilingual-source.md) against the [draft SQLite schema](contracts/snapshot.draft.sql). The ETL repo extracts the 2020–2025 HCP workbooks. Casablanca retail prices with units come from Table 17-21.
 
 ## Design references
 
-Use the approved [Gofti wordmark and basket](frontend/public/gofti-logo.svg) for the app header. Open the [HTML prototype](design/Gofti.html) in a browser to review the proposed layout and interactions. Follow specification §3 for French UI text, accessibility, product photography and offline behavior. Use clearly labeled fixtures for any sample catalog or prices during implementation.
+Use the approved [Gofti wordmark and basket](frontend/public/gofti-logo.svg) for the app header. Open the [HTML prototype](design/Gofti.html) in a browser to review the proposed layout and interactions. Follow specification §3 for bilingual UI text, accessibility, product photography and offline behavior. Use clearly labeled fixtures for any sample catalog or prices during implementation.
 
 ## Decisions that affect the build
 
@@ -63,6 +63,12 @@ batch below the existing items. Changing search or category starts a fresh
 list. The demo has all 90 fictional city/product prices. Production
 unavailable prices still display as unavailable and remain covered by tests.
 
+**Expanded demo coverage, 2026-12-08 (EF-02, EF-03).** All 87 priced variants
+from the three Table 17-21 panels are now in the demo with their source
+reference units and 435 synthetic prices across five cities. The original
+18 product and price rows matched the previous snapshot. SQLite integrity and
+foreign key checks passed, along with all 20 backend tests.
+
 - Complete the GET routes for `/health`, `/api/v1/cities`, `/api/v1/categories`, `/api/v1/products` and `/api/v1/metadata`. Keep routes, Pydantic schemas and SQL access separate. Return the fields in specification §6.3, including reference quantity, MAD, period and a nullable price.
 - Validate city, category and paging inputs. Use a default limit of 20 and the agreed bounds. Sort deterministically across pages. Return an empty list for valid searches with no matches. Publish response and error examples through OpenAPI.
 - On **Accueil**, persist the chosen city, paginate, filter by category and debounce search by 250 ms. Cancel obsolete requests. Render loading, empty, unavailable and error states. Use the prototype, palette, basket logo and locally hosted Inter from specification §3.
@@ -99,7 +105,7 @@ still need joint approval.
 - On **Panier**, add, remove, edit and clear items. Enforce the agreed quantity and rounding rules and show money to two decimals (RM-03). An unavailable price makes the estimate incomplete (RM-05). Label the known subtotal and never substitute zero for an unknown amount.
 - Reprice on city change using the agreed stable-ID lookup (RM-06). Preserve products and quantities. Keep the old city and period attached to any old prices until fresh results arrive. Handle missing products, failed requests and late responses from an earlier city.
 - On **Historique**, save, list, inspect, delete and reuse estimates. Save original quantities, units, reference prices and quantities, city, date, period and total so old estimates remain readable after a new publication. Reuse creates a separate active basket at current prices.
-- Store selected city, basket, history and preferences as versioned localStorage records. Handle invalid JSON, unsupported versions, unavailable storage and write failures. If a save fails, tell the user in French and keep the active basket usable.
+- Store selected city, basket, history and preferences as versioned localStorage records. Handle invalid JSON, unsupported versions, unavailable storage and write failures. If a save fails, tell the user in the selected language and keep the active basket usable.
 
 **Exit check.** Vitest covers RM-01 through RM-07, including the signed-off rounding examples. In a demo with a second **synthetic** city, switch cities during a failed refresh, then retry. Quantities survive, stale prices are identified, and a previously saved estimate is unchanged after reuse. Covers EF-04–08.
 
@@ -111,9 +117,26 @@ recalculated an existing basket using stored prices. The demo also supports
 system, light and dark appearance with a saved local preference. Physical
 device installation and browser compatibility checks are open.
 
-City and appearance choices share a native dialog with custom styling and
-keyboard dismissal. The dark theme uses a transparent logo variant.
+City, category and appearance choices share a native dialog with custom styling
+and keyboard dismissal. The dark theme uses a transparent logo variant.
 About and installation details open from separate settings entries.
+
+**Catalogue and header refinements verified locally, 2026-12-08 (EF-02, EF-09, ENF-03).**
+Chromium at 320 and 1280 CSS pixels verified the category picker in both
+languages, selection and reset, and keyboard dismissal with focus restored.
+The Arabic slogan and the link after the language switch also passed browser
+checks. All six RTL scans of the affected pages reported zero warnings.
+
+**Bilingual app and website verified locally, 2026-12-08 (EF-01–11, ENF-03).**
+The French and Moroccan Arabic website and app use matching URLs and retain
+the active view on a language switch. All 87 demo products carry the HCP
+Arabic labels. The 22 backend tests, 31 frontend tests, clean npm install,
+production build and Docker build passed. Playwright checked the two languages
+at 320 px, switching within a saved estimate, Arabic search, missing prices
+and reopening history offline. All 14 desktop and mobile RTL scans passed
+with zero warnings. The native-speaker review and production snapshot sign-off
+remain open. See the [localization plan and checks](docs/arabic-localization-plan.md)
+and [native-speaker review notes](docs/translation-review.md).
 
 **Desktop and public pages verified locally, 2026-12-08 (ENF-03, EF-09–11).**
 The catalogue adds a product grid, top navigation and a basket summary at

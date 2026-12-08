@@ -44,8 +44,7 @@ uv run --project backend --locked python backend/demo/create_snapshot.py
 ```
 
 The last command creates `data/demo/gofti.sqlite`. Run it again to rebuild
-that synthetic database. It contains five cities and 18 products. Product
-names and variants come from the 2025 HCP Table 17-21 for Casablanca. All
+that synthetic database. It contains five cities and all 87 product variants from the three panels of Table 17-21. The French and Arabic product names and variants come from the 2025 HCP Table 17-21 for Casablanca. All
 demo prices and city differences are fictional. Every demo product has a
 price in each city. Casablanca has 12 MAD/kg carrots and 8 MAD/kg tomatoes.
 The file is ignored by Git.
@@ -76,9 +75,10 @@ From the repository root in a second terminal, start Vite.
 npm --prefix frontend run dev
 ```
 
-Open the [app](http://127.0.0.1:5173/app/). The [public site](http://127.0.0.1:5173/)
-introduces Gofti and links to the [data page](http://127.0.0.1:5173/donnees/).
-Vite builds all three HTML entry points. Vite proxies API requests to
+Open the [French app](http://127.0.0.1:5173/fr/app/) or the [Arabic app](http://127.0.0.1:5173/ar/app/). The [public site](http://127.0.0.1:5173/)
+introduces Gofti and links to its data page. Each landing, data, and app page
+has a French and Arabic URL. The original URLs follow the saved language.
+Vite proxies API requests to
 `127.0.0.1:8000`. Check [API health](http://127.0.0.1:8000/health) for
 `{"status":"ok"}` and use the [API docs](http://127.0.0.1:8000/docs) to inspect
 the endpoints.
@@ -129,6 +129,9 @@ Before a real release, approve the snapshot contract with the data engineer.
 Validate the new file separately, check HCP sample prices against the API and
 keep the previous release available. Switch the configured snapshot and verify
 the health check and a known product before sending users to the new release.
+Set `GOFTI_PUBLIC_URL` to the public origin at build time. Docker accepts
+`--build-arg GOFTI_PUBLIC_URL=https://your-host.example` to generate canonical
+and language alternate links for the deployed site.
 
 ## Run the checks
 
@@ -151,6 +154,36 @@ basket calculations, and browser storage logic. Vite builds static files under
 `frontend/dist/`. These commands can run with the development servers stopped.
 The [GitHub Actions workflow](.github/workflows/checks.yml) runs the main checks
 on pushes and pull requests.
+
+### Check the two languages in Chromium
+
+Start the built preview on port 4173. From `frontend/`, run the following.
+Set `GOFTI_PREVIEW_URL` if you started the preview on a different origin.
+
+```sh
+npx playwright install chromium
+npm run test:browser
+```
+
+The browser test checks the public routes in both languages, text and controls
+at 320 CSS pixels, language switching inside a saved estimate, missing prices,
+and offline startup. Set `GOFTI_REVIEW_DIR` to save screenshots.
+
+Run the pinned RTL checker on each Arabic page and app view. A warning is a
+failure. Check the resulting mirror and annotated screenshots when reviewing
+spacing, typography, and controls.
+
+```sh
+preview_url=${GOFTI_PREVIEW_URL:-http://localhost:4173}
+for path in /ar/ /ar/donnees/ '/ar/donnees/#credits' '/ar/app/#accueil' \
+  '/ar/app/#panier' '/ar/app/#historique' '/ar/app/#plus'; do
+  npx rtl-check "$preview_url$path" --fail-on warning || exit 1
+  npx rtl-check "$preview_url$path" --mobile --fail-on warning || exit 1
+done
+```
+
+Use the [glossary](docs/glossary.md) for app wording, and record open translation
+questions in the [native-speaker review](docs/translation-review.md).
 
 ## Landing page imagery
 

@@ -1,0 +1,33 @@
+entity: "saudi_govtech"
+review_status: "editorial"
+source: "Project-maintained Saudi GovTech language guidelines (non-official)"
+last_reviewed: "2026-11-23"
+priority: 100
+region_scope:
+  - "SA"
+  - "KSA"
+  - "Saudi Arabia"
+  - "السعودية"
+inherits:
+  - "general_civic"
+depends_on: []
+fallback: "general_civic"
+aliases:
+  - "الحكومة السعودية"
+  - "بوابات سعودية"
+  - "بلدي"
+  - "ناجز"
+  - "نفاذ"
+relationship: "Regional_Domain_Archetype"
+directives:
+  - "استخدام الفعل المباشر الواضح (مثل: أكمل الطلب، راجع المستندات) وتجنب الصياغة الإدارية الثقيلة."
+  - "تجنب الكلمات التفخيمية الخالية من المعنى مثل: رائد، شامخ، ثوري."
+  - "الالتزام بالمصطلح الرسمي المثبت في الخدمة السعودية الحالية وعدم نسخ رسوم أو مدد من مراجع سابقة."
+examples:
+  - "لا توجد مخالفات مسجّلة عليك"
+  - "أكمل الطلب"
+  - "نراجع بياناتك الآن"
+negative_examples:
+  - "في إطار حرصنا المستمر على تقديم أفضل الخدمات..."
+  - "يرجى التكرم بالانتظار لحين معالجة الطلب..."
+  - "يسعدنا ويشرفنا خدمتكم في هذه البوابة..."

@@ -9,7 +9,8 @@ cities can be added without hardcoding them in the application.
 
 Keep ETL work in the separate data repository. FastAPI reads a validated
 SQLite snapshot read-only. Keep baskets and history in the browser.
-Write code and technical documentation in English and the UI in French.
+Write code and technical documentation in English. Maintain French and Moroccan
+Arabic UI copy. Use ArabicSkill for Arabic copy and the RTL skill for layout.
 
 Gofti is also a teaching project. Add a short, friendly comment or docstring
 to each named function. Explain why it exists, what assumptions or tradeoffs

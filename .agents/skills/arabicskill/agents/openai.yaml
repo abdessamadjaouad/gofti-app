@@ -1,0 +1,4 @@
+interface:
+  display_name: "ArabicSkill"
+  short_description: "Arabic UX copywriting, localization (JSON/ICU), and copy audit"
+  default_prompt: "Use $arabicskill to write, localize, or audit this Arabic product copy in natural, context-aware Arabic."
