@@ -60,6 +60,7 @@ export function SettingsView({ theme, setTheme, city, cities, selectCity, public
           </time></dd></>}
         </dl>
         {!publication && !city && <p>Les informations sur les prix sont indisponibles pour le moment.</p>}
+        <p><a class="text-link" href="/donnees/">Comprendre les données de Gofti</a></p>
         <a class="text-link" href="/images/credits.txt">Crédits photographiques</a>
       </section>
     </> : <>

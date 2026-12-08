@@ -115,11 +115,27 @@ City and appearance choices share a native dialog with custom styling and
 keyboard dismissal. The dark theme uses a transparent logo variant.
 About and installation details open from separate settings entries.
 
+**Desktop and public pages verified locally, 2026-12-08 (ENF-03, EF-09–11).**
+The catalogue adds a product grid, top navigation and a basket summary at
+desktop widths. The French landing page and HCP data page use the same
+palette. Chromium verified the routes from a 320 px viewport to desktop,
+existing history through an old bookmarked link, and a saved estimate
+after reloading with the preview server stopped. All 45 tests and the
+production build passed.
+
 Keep the four bottom tabs **Accueil**, **Panier**, **Historique** and **Plus**. Add a manifest, icons, standalone display and a service worker that caches what the app needs to open after a successful visit. Show offline status, retain stored price periods, and explain which actions require a connection. Keep standard web access available when installation is unsupported.
 
 **Exit check.** Load online, close the app, disconnect and reopen. View history, edit a basket quantity and recalculate with its stored price. New searches and city changes requiring fresh prices are clearly unavailable. Reconnect and verify recovery. Check keyboard use, focus, contrast, alt text, touch targets, safe areas and no horizontal scrolling at 320 CSS pixels. Covers EF-10–11 and ENF-03.
 
 ### 5 · [ ] Integrate the real Casablanca snapshot
+
+Review the [SQLite publication proposal](contracts/SQLITE_PUBLICATION_PROPOSAL.md) for the proposed DATA-01 contract, update schedule, incident owners and rehearsal cases.
+
+**Local feasibility check, 2026-12-08.** A temporary rehearsal verified the three
+sample price conversions and switched between synthetic files while an open
+connection kept reading the previous version. It also rejected a file with an
+unsupported schema version and restored the old file after a manual rollback.
+The production updater and staging acceptance tests are still open.
 
 The data engineer builds and validates a new standalone SQLite file outside the live API. Both engineers compare sample API results with HCP and check identifiers across releases, schema version, dataset version, publication date, periods, source, uniqueness, foreign keys, valid units, positive reference quantities, non-negative prices and explicit missing values.
 

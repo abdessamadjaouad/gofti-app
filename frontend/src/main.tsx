@@ -18,6 +18,16 @@ const tabs = [
   { id: 'plus', name: 'Plus', icon: 'gear' },
 ] as const
 
+// Both layouts share these links and the same active tab. CSS shows the copy
+// that belongs to the current viewport.
+function AppNavigation({ tab, className }: { tab: typeof tabs[number]['id']; className: string }) {
+  return <nav class={className} aria-label="Navigation principale">
+    {tabs.map(item => <a key={item.id} href={'#' + item.id} aria-current={tab === item.id ? 'page' : undefined}>
+      <Icon name={item.icon} /><span>{item.name}</span>
+    </a>)}
+  </nav>
+}
+
 const storageError = 'L’enregistrement sur cet appareil a échoué.'
 type Coverage = Awaited<ReturnType<typeof loadCoverage>>
 type CoverageState = { status: 'loading' }
@@ -276,47 +286,63 @@ function App() {
   return (
     <div class="app">
       <header class="hero">
-        <a class="brand" href="#accueil">
-          <img src={dark ? '/gofti-logo-dark.svg' : '/gofti-logo.svg'} alt="Gofti — Accueil" width="170" height="51" />
-        </a>
+        <div class="app-header">
+          <a class="brand" href="#accueil">
+            <img src={dark ? '/gofti-logo-dark.svg' : '/gofti-logo.svg'} alt="Gofti — Accueil" width="170" height="51" />
+          </a>
+          <AppNavigation tab={tab} className="desktop-nav" />
+          <a class="app-site-link" href="/">Découvrir Gofti <Icon name="arrow" /></a>
+        </div>
         {tab === 'accueil' && <>
-          <h1>Votre panier,<br />sans surprise&nbsp;!</h1>
-          <p>Estimez votre budget avant d’acheter.</p>
+          <div class="app-intro">
+            <h1>Préparez vos courses</h1>
+            <p>Estimez votre budget avant d’aller au marché.</p>
+          </div>
         </>}
       </header>
-      <main>
-        {!online && <p class="notice" role="status">Hors connexion. Le panier et l’historique restent disponibles.</p>}
-        {busy && <p class="notice" role="status">Actualisation des prix…</p>}
-        {tab === 'accueil' && <>
-          {data && <p class="source">{data.publication.source}{city ? ' · Référence ' + city.reference_year : ''}</p>}
-          {online && coverage.status === 'loading' && <p role="status">Chargement des villes…</p>}
-          {online && coverage.status === 'error' && <><p>Les villes sont indisponibles pour le moment.</p><button onClick={retry}>Réessayer</button></>}
-          {cities.length > 0 && <CityPicker city={city} cities={cities} disabled={busy || !online} onChange={selectCity} />}
-          {online && data && city && <Catalog key={city.id} cityId={city.id} categories={data.categories} busy={busy} add={add} />}
-          {!online && <>
-            <p>Reconnectez-vous pour rechercher un produit ou changer de ville.</p>
-            {deviceOnline && <button onClick={retry}>Vérifier la connexion</button>}
+      <main class={tab === 'accueil' ? 'catalog-layout' : 'app-content'}>
+        <div class="app-view">
+          {!online && <p class="notice" role="status">Hors connexion. Le panier et l’historique restent disponibles.</p>}
+          {busy && <p class="notice" role="status">Actualisation des prix…</p>}
+          {tab === 'accueil' && <>
+            {data && <p class="source">{data.publication.source}{city ? ' · Référence ' + city.reference_year : ''}</p>}
+            {online && coverage.status === 'loading' && <p role="status">Chargement des villes…</p>}
+            {online && coverage.status === 'error' && <><p>Les villes sont indisponibles pour le moment.</p><button onClick={retry}>Réessayer</button></>}
+            {cities.length > 0 && <CityPicker city={city} cities={cities} disabled={busy || !online} onChange={selectCity} />}
+            {online && data && city && <Catalog key={city.id} cityId={city.id} categories={data.categories} busy={busy} add={add} />}
+            {!online && <>
+              <p>Reconnectez-vous pour rechercher un produit ou changer de ville.</p>
+              {deviceOnline && <button onClick={retry}>Vérifier la connexion</button>}
+            </>}
+            {online && data && !city && <p>{cities.length ? 'Choisissez une ville pour consulter les prix.' : 'Aucune ville disponible.'}</p>}
           </>}
-          {online && data && !city && <p>{cities.length ? 'Choisissez une ville pour consulter les prix.' : 'Aucune ville disponible.'}</p>}
-        </>}
-        {tab === 'panier' && <BasketView basket={basket} update={setQuantity} remove={remove} clear={clearBasket} save={save}
-          busy={busy} refresh={online && basket && city ? () => void refreshPrices(basket, city.id, false) : undefined} />}
-        {tab === 'historique' && <HistoryView estimates={history} remove={deleteEstimate} reuse={reuseEstimate} busy={busy} online={online} />}
-        {tab === 'plus' && <SettingsView theme={theme} setTheme={changeTheme} city={city} cities={cities}
-          selectCity={selectCity} publication={data?.publication} disableNetwork={busy || !online}
-          busy={busy} clearHistory={history.length ? clearHistory : undefined} />}
-        {message && <p class="notice" role="status">{message}</p>}
+          {tab === 'panier' && <BasketView basket={basket} update={setQuantity} remove={remove} clear={clearBasket} save={save}
+            busy={busy} refresh={online && basket && city ? () => void refreshPrices(basket, city.id, false) : undefined} />}
+          {tab === 'historique' && <HistoryView estimates={history} remove={deleteEstimate} reuse={reuseEstimate} busy={busy} online={online} />}
+          {tab === 'plus' && <SettingsView theme={theme} setTheme={changeTheme} city={city} cities={cities}
+            selectCity={selectCity} publication={data?.publication} disableNetwork={busy || !online}
+            busy={busy} clearHistory={history.length ? clearHistory : undefined} />}
+          {message && <p class="notice" role="status">{message}</p>}
+        </div>
+        {tab === 'accueil' && <aside class="desktop-basket panel" aria-label="Résumé du panier">
+          <span class="option-icon"><Icon name="basket" /></span>
+          <h2>Mon panier</h2>
+          {basket && footer ? <>
+            <ul>{basket.lines.slice(0, 4).map(line => <li key={line.id}>{line.name}</li>)}</ul>
+            {basket.lines.length > 4 && <p>{basket.lines.length === 5 ? '1 autre produit' : (basket.lines.length - 4) + ' autres produits'}</p>}
+            <div class="total" aria-live="polite">
+              <span>{footer.complete ? 'Total estimé' : 'Sous-total connu'}</span><strong>{money(footer.subtotal)}</strong>
+            </div>
+            <a class="basket-preview-link" href="#panier">Voir mon panier <Icon name="arrow" /></a>
+          </> : <p>Ajoutez vos produits pour voir le total estimé.</p>}
+        </aside>}
       </main>
       <footer>
         {tab === 'accueil' && basket && footer && <div class="basket-bar" aria-live="polite">
           <div><small>{footer.complete ? 'Total estimé' : 'Sous-total connu'}</small><strong>{money(footer.subtotal)}</strong></div>
           <a href="#panier">Voir mon panier <Icon name="arrow" /></a>
         </div>}
-        <nav aria-label="Navigation principale">
-          {tabs.map(item => <a key={item.id} href={'#' + item.id} aria-current={tab === item.id ? 'page' : undefined}>
-            <Icon name={item.icon} /><span>{item.name}</span>
-          </a>)}
-        </nav>
+        <AppNavigation tab={tab} className="mobile-nav" />
       </footer>
     </div>
   )

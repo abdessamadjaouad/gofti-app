@@ -1,6 +1,10 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  build: {
+    // Build three real HTML pages so direct links work on the static server.
+    rolldownOptions: { input: ['index.html', 'app/index.html', 'donnees/index.html'] },
+  },
   server: {
     port: 5173,
     strictPort: true,

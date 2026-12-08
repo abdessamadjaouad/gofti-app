@@ -1,0 +1,40 @@
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 750;
+  font-display: swap;
+}
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #17221b;
+  background: #eef4ee;
+  --green: #166534;
+  --mint: #e6f2e7;
+  --muted: #4d5d52;
+  --line: #dbe4dc;
+  --surface: #fff;
+  --page: #f8faf8;
+  --hero: #d9efda;
+  --action: #166534;
+  --warning: #814400;
+  --notice: #fbefdb;
+  --danger: #972122;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e8f4eb;
+  background: #101812;
+  --green: #9fe1ae;
+  --mint: #273e2d;
+  --muted: #adc1b1;
+  --line: #364a3b;
+  --surface: #202e24;
+  --page: #18241b;
+  --hero: #2b4633;
+  --action: #24683b;
+  --warning: #f6ca80;
+  --notice: #473823;
+  --danger: #f3a6a0;
+}

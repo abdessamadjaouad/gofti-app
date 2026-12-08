@@ -3,7 +3,7 @@
   "name": "Gofti · Mon panier de courses",
   "short_name": "Gofti",
   "lang": "fr",
-  "start_url": "/",
+  "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f8faf8",

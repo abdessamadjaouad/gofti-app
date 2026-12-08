@@ -76,7 +76,9 @@ From the repository root in a second terminal, start Vite.
 npm --prefix frontend run dev
 ```
 
-Open the [app](http://127.0.0.1:5173/). Vite proxies API requests to
+Open the [app](http://127.0.0.1:5173/app/). The [public site](http://127.0.0.1:5173/)
+introduces Gofti and links to the [data page](http://127.0.0.1:5173/donnees/).
+Vite builds all three HTML entry points. Vite proxies API requests to
 `127.0.0.1:8000`. Check [API health](http://127.0.0.1:8000/health) for
 `{"status":"ok"}` and use the [API docs](http://127.0.0.1:8000/docs) to inspect
 the endpoints.
@@ -104,7 +106,7 @@ GOFTI_WEB_DIST="$PWD/frontend/dist" GOFTI_SNAPSHOT="$PWD/data/demo/gofti.sqlite"
   uv run --project backend --locked uvicorn app.main:app --app-dir backend --port 4173
 ```
 
-Open [the production preview](http://127.0.0.1:4173/), add a product, and save
+Open [the production app preview](http://127.0.0.1:4173/app/), add a product, and save
 an estimate. After the initial online visit, go offline and reload. Check
 that the basket, its saved prices and history reopen. Search and price refresh
 require a connection. Browser storage belongs to each address and port.
@@ -150,11 +152,20 @@ basket calculations, and browser storage logic. Vite builds static files under
 The [GitHub Actions workflow](.github/workflows/checks.yml) runs the main checks
 on pushes and pull requests.
 
+## Landing page imagery
+
+The landing page uses an original image made with the built-in Imagegen tool.
+The [desktop](frontend/public/media/gofti-market.webp) and
+[mobile](frontend/public/media/gofti-market-640.webp) WebP files share the same
+source image.
+
+> Photorealistic-natural website hero photograph for a Moroccan grocery-budget app. Warm editorial overhead still life on a soft sage green surface: an open natural woven market tote containing carrots, ripe tomatoes and oranges, with leafy greens, a round Moroccan khobz bread and loose produce spilling gently alongside. Strong natural soft sunshine from upper left, authentic tactile woven fibres and textured produce, rich leafy green and warm citrus accents, premium contemporary food photography. Fill the central frame, allow an easy crop to landscape 4:3 and square. No people, lettering, labels, brands, watermark or UI.
+
 ## Troubleshoot setup
 
 | Symptom | Check |
 | --- | --- |
-| The browser shows a blank page after opening `frontend/index.html` directly | Start Vite and open [the app URL](http://127.0.0.1:5173/). |
+| A page is blank when opened directly from the filesystem | Start Vite and open [the local site](http://127.0.0.1:5173/). |
 | API health returns HTTP 503 | Generate the demo snapshot and check that `GOFTI_SNAPSHOT` points to it in the same terminal that starts FastAPI. |
 | The catalog fails to load | Check API health first, then confirm both servers are running and Vite can reach the API on port 8000. |
 | Port 5173 or 8000 is already in use | Check whether the existing process is a Gofti server you can reuse. If a different app owns port 8000, choose a free port and update the local Vite proxy target to match. |

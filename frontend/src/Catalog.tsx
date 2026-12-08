@@ -69,16 +69,18 @@ export function Catalog({ cityId, categories, busy, add }: Props) {
   }
 
   return <>
-    <label class="search"><Icon name="search" /><input type="search" aria-label="Rechercher un produit"
-      placeholder="Rechercher un produit…" value={query} maxLength={200}
-      onInput={e => { resetPages(); setQuery(e.currentTarget.value) }} /></label>
-    <label class="field">
-      <span>Catégorie</span>
-      <select value={category} onChange={e => { resetPages(); setCategory(e.currentTarget.value) }}>
-        <option value="">Toutes les catégories</option>
-        {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-      </select>
-    </label>
+    <div class="catalog-filters">
+      <label class="search"><Icon name="search" /><input type="search" aria-label="Rechercher un produit"
+        placeholder="Rechercher un produit…" value={query} maxLength={200}
+        onInput={e => { resetPages(); setQuery(e.currentTarget.value) }} /></label>
+      <label class="field">
+        <span>Catégorie</span>
+        <select value={category} onChange={e => { resetPages(); setCategory(e.currentTarget.value) }}>
+          <option value="">Toutes les catégories</option>
+          {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </label>
+    </div>
     <h2>Produits</h2>
     {current?.items.length ? <ul class="products">{current.items.map(product => {
           const quantity = product.reference_quantity
