@@ -4,21 +4,25 @@
 PRAGMA foreign_keys = ON;
 
 -- Keep identifiers and slugs stable across releases. Never recycle them.
+-- Bilingual demo exports populate name_ar. A legacy French snapshot may omit it.
 CREATE TABLE cities (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL UNIQUE,
+    name_ar TEXT CHECK (length(trim(name_ar)) > 0),
     reference_year INTEGER NOT NULL CHECK (reference_year BETWEEN 1000 AND 9999)
 ) STRICT;
 
 CREATE TABLE categories (
     id INTEGER PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE
+    name TEXT NOT NULL UNIQUE,
+    name_ar TEXT CHECK (length(trim(name_ar)) > 0)
 ) STRICT;
 
 CREATE TABLE products (
     id INTEGER PRIMARY KEY,
     category_id INTEGER NOT NULL REFERENCES categories(id),
     name TEXT NOT NULL,
+    name_ar TEXT CHECK (length(trim(name_ar)) > 0),
     slug TEXT NOT NULL UNIQUE,
     unit TEXT NOT NULL CHECK (unit IN ('g', 'ml', 'piece'))
 ) STRICT;

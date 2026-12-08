@@ -7,12 +7,14 @@ from pydantic import BaseModel
 class City(BaseModel):
     id: int
     name: str
+    name_ar: str | None = None
     reference_year: int
 
 
 class Category(BaseModel):
     id: int
     name: str
+    name_ar: str | None = None
 
 
 class Publication(BaseModel):
@@ -20,13 +22,16 @@ class Publication(BaseModel):
     dataset_version: str
     publication_date: date
     source: str
+    source_ar: str | None = None
 
 
 class Product(BaseModel):
     id: int
     name: str
+    name_ar: str | None = None
     slug: str
     category: str
+    category_ar: str | None = None
     unit: Literal["g", "ml", "piece"]
     reference_quantity: int | None
     price_milli_mad: int | None

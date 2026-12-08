@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import unicodedata
 from contextlib import closing, contextmanager
 from pathlib import Path
 
@@ -10,6 +11,18 @@ from .schemas import Publication
 
 class SnapshotUnavailable(Exception):
     """The configured database could not serve the request."""
+
+
+def search_text(value: str | None) -> str:
+    """Ignore accents, Arabic vowel marks and common alef variants during search."""
+    text = unicodedata.normalize("NFKD", (value or "").casefold())
+    return "".join(char for char in text if not unicodedata.combining(char) and char != "ـ")
+
+
+def arabic_name(db: sqlite3.Connection, table: str, alias: str = "") -> str:
+    """Use the optional label when a snapshot has it and support older snapshots."""
+    columns = db.execute("SELECT name FROM pragma_table_info(?)", (table,))
+    return f"{alias}name_ar" if any(row[0] == "name_ar" for row in columns) else "NULL"
 
 
 @contextmanager
@@ -33,15 +46,17 @@ def list_cities():
     """Return city IDs, display names and reference years in a stable order for the
     picker."""
     with open_snapshot() as db:
+        label = arabic_name(db, "cities")
         return db.execute(
-            "SELECT id, name, reference_year FROM cities ORDER BY name, id"
+            f"SELECT id, name, {label} AS name_ar, reference_year FROM cities ORDER BY name, id"
         ).fetchall()
 
 
 def list_categories():
     """Use the snapshot's stable IDs so the catalog filters survive renamed labels."""
     with open_snapshot() as db:
-        return db.execute("SELECT id, name FROM categories ORDER BY name, id").fetchall()
+        label = arabic_name(db, "categories")
+        return db.execute(f"SELECT id, name, {label} AS name_ar FROM categories ORDER BY name, id").fetchall()
 
 
 def search_products(city_id: int, query: str, limit: int, offset: int, category_id: int | None = None):
@@ -53,19 +68,24 @@ def search_products(city_id: int, query: str, limit: int, offset: int, category_
         ).fetchone()
         if city is None:
             return None
+        product_ar = arabic_name(db, "products", "p.")
+        category_ar = arabic_name(db, "categories", "c.")
+        db.create_function("search_text", 1, search_text, deterministic=True)
+        normalized_query = search_text(query.strip())
         return db.execute(
-            """
-            SELECT p.id, p.name, p.slug, c.name AS category, p.unit,
+            f"""
+            SELECT p.id, p.name, {product_ar} AS name_ar, p.slug,
+                   c.name AS category, {category_ar} AS category_ar, p.unit,
                    v.reference_quantity, v.price_milli_mad, ? AS reference_period
               FROM products p
               JOIN categories c ON c.id = p.category_id
               LEFT JOIN prices v ON v.product_id = p.id AND v.city_id = ?
-             WHERE instr(lower(p.name), lower(?)) > 0
+             WHERE (instr(search_text(p.name), ?) > 0 OR instr(search_text({product_ar}), ?) > 0)
                AND (? IS NULL OR p.category_id = ?)
              ORDER BY p.name COLLATE NOCASE, p.id
              LIMIT ? OFFSET ?
             """,
-            (city["reference_year"], city_id, query.strip(), category_id, category_id, limit, offset),
+            (city["reference_year"], city_id, normalized_query, normalized_query, category_id, category_id, limit, offset),
         ).fetchall()
 
 
@@ -73,15 +93,19 @@ def lookup_products(city_id: int, ids: list[int]):
     """Read city, metadata and prices from the same snapshot when rebuilding a basket."""
     with open_snapshot() as db:
         db.execute("BEGIN")
+        city_ar = arabic_name(db, "cities")
         city = db.execute(
-            "SELECT id, name, reference_year FROM cities WHERE id = ?", (city_id,)
+            f"SELECT id, name, {city_ar} AS name_ar, reference_year FROM cities WHERE id = ?", (city_id,)
         ).fetchone()
         if city is None:
             return None
+        product_ar = arabic_name(db, "products", "p.")
+        category_ar = arabic_name(db, "categories", "c.")
         placeholders = ", ".join("?" for _ in ids)
         rows = db.execute(
             f"""
-            SELECT p.id, p.name, p.slug, c.name AS category, p.unit,
+            SELECT p.id, p.name, {product_ar} AS name_ar, p.slug,
+                   c.name AS category, {category_ar} AS category_ar, p.unit,
                    v.reference_quantity, v.price_milli_mad, ? AS reference_period
               FROM products p
               JOIN categories c ON c.id = p.category_id
