@@ -8,21 +8,17 @@ it('reads available cities and the data source from the API', async () => {
   const cities = [{ id: 9, name: 'Ville test', reference_year: 2022 }]
   const categories = [{ id: 2, name: 'Légumes' }]
   const publication = { source: 'Prix fictifs', publication_date: '2025-01-01', dataset_version: 'demo-1' }
-  const request = vi.fn((path: string) => Promise.resolve(Response.json(
-    { '/api/v1/cities': cities, '/api/v1/categories': categories, '/api/v1/metadata': publication }[path],
-  )))
+  const request = vi.fn(() => Promise.resolve(Response.json({ cities, categories, publication })))
   vi.stubGlobal('fetch', request)
   const signal = new AbortController().signal
   expect(await loadCoverage(signal)).toEqual({ cities, categories, publication })
-  expect(request).toHaveBeenCalledWith('/api/v1/metadata', {
+  expect(request).toHaveBeenCalledWith('/api/v1/coverage', {
     signal: expect.any(AbortSignal), cache: 'no-store',
   })
 })
 
-it('reports a failed publication request even when the city list succeeds', async () => {
-  vi.stubGlobal('fetch', (path: string) => Promise.resolve(
-    path === '/api/v1/metadata' ? new Response(null, { status: 503 }) : Response.json([]),
-  ))
+it('reports a failed coverage request so the shopper can retry', async () => {
+  vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status: 503 })))
   await expect(loadCoverage(new AbortController().signal)).rejects.toThrow('HTTP 503')
 })
 

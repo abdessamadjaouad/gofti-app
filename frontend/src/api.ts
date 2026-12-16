@@ -85,8 +85,12 @@ export function searchProducts(city: number, query: string, category: string, pa
     offset: String(page * catalogPageSize),
   })
   if (category) params.set('category_id', category)
-  return withTimeout(signal, requestTimeoutMs, boundedSignal =>
-    getJson<Product[]>('/api/v1/products?' + params, boundedSignal))
+  return withTimeout(signal, requestTimeoutMs, async boundedSignal => {
+    const response = await getResponse('/api/v1/products?' + params, boundedSignal)
+    const version = response.headers.get('X-Gofti-Dataset-Version')
+    if (!version) throw new Error('Catalog response lacks its snapshot version')
+    return { version, products: await response.json() as Product[] }
+  })
 }
 
 export interface Publication {
@@ -97,6 +101,7 @@ export interface Publication {
 }
 
 interface ProductLookup { city: City; products: Product[]; publication: Publication }
+interface Coverage { cities: City[]; categories: Category[]; publication: Publication }
 
 // A basket can span several pages. Request only its product IDs, in bounded batches,
 // and keep quantities on the device. Every batch must come from one publication
@@ -122,24 +127,21 @@ export async function lookupProducts(
   })
 }
 
-// fetch resolves even for an HTTP error. Check the status here so callers can handle
-// failures uniformly. The TypeScript type describes the expected JSON shape.
-async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
+// fetch resolves even for an HTTP error. Check the status before reading a body or header.
+async function getResponse(path: string, signal: AbortSignal): Promise<Response> {
   // A retry must reach the current snapshot even if HTTP caching is enabled.
   const response = await fetch(path, { signal, cache: 'no-store' })
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  return response.json()
+  return response
 }
 
-// These independent requests can run together. They feed the catalog, settings and
-// startup gate. The deadline keeps a stalled startup or retry from spinning forever.
-export async function loadCoverage(signal: AbortSignal, timeoutMs = requestTimeoutMs) {
-  return withTimeout(signal, timeoutMs, async (boundedSignal) => {
-    const [cities, categories, publication] = await Promise.all([
-      getJson<City[]>('/api/v1/cities', boundedSignal),
-      getJson<Category[]>('/api/v1/categories', boundedSignal),
-      getJson<Publication>('/api/v1/metadata', boundedSignal),
-    ])
-    return { cities, categories, publication }
-  })
+// Decode a checked response when the caller needs only its JSON body.
+async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
+  return (await getResponse(path, signal)).json()
+}
+
+// Read all startup data from the same snapshot and keep a failed retry bounded.
+export function loadCoverage(signal: AbortSignal, timeoutMs = requestTimeoutMs) {
+  return withTimeout(signal, timeoutMs,
+    boundedSignal => getJson<Coverage>('/api/v1/coverage', boundedSignal))
 }

@@ -136,6 +136,9 @@ in each terminal when you finish.
 
 ## Preview the built app and connection recovery
 
+The commands below use demo prices. For the supplied Casablanca data and
+the update pipeline, see the [HCP snapshot delivery guide](docs/hcp-snapshot-delivery.md).
+
 Run the following from the repository root after creating the demo snapshot.
 FastAPI serves the API and static files together. The separate origin on port
 4173 isolates the production preview worker from the Vite development site.

@@ -1,5 +1,9 @@
 # Gofti Casablanca SQLite publication proposal
 
+For the received SQLite 2.2 export and implemented activation flow, see the
+[HCP snapshot delivery guide](../docs/hcp-snapshot-delivery.md). The proposal
+below records the earlier v1 design discussion.
+
 Both engineers review this proposal before approving it. It applies to milestone 5, DATA-01, API-01 and RM-01–08. The companion SQL defines the starting table layout. [Draft SQL](snapshot.draft.sql)
 
 ## SQLite contract v1

@@ -289,17 +289,32 @@ ENF-02–04 and the affected bilingual screens.
 
 Review the [SQLite publication proposal](contracts/SQLITE_PUBLICATION_PROPOSAL.md) for the proposed DATA-01 contract, update schedule, incident owners and rehearsal cases.
 
-**Pilot data availability checked, 2026-12-16.** The data repository has no
-published SQLite release with a checksum, and the proposed 2.1 contract still
-has empty approval entries. The data engineer provides the versioned
-Casablanca release after both engineers approve the contract. The app-side
-rehearsal uses the labeled synthetic snapshot until then.
+**Casablanca handoff verified locally.** The supplied `2026-12-16.1` SQLite
+2.2 file passed the integrity, foreign key, schema and coverage checks.
+It contains 707 observations across eight years and 87 priced rows in the
+latest year, 2024. The converted catalogue served Casablanca from one
+read-only store. API comparisons matched carrots at 7.201 MAD per kg
+(`C36`), round durum bread at 1.625 MAD per piece (`C92`), and pasteurized
+milk at 4 MAD per 500 mL (`C106`). Older-only prices stayed unavailable in
+the current catalogue. A 40-request synthetic rehearsal switched catalogue
+versions with a running API and rejected a bad checksum while retaining the
+active version. The Docker rehearsal served both generations from a directory
+mounted read-only without restarting the container. The browser suite verified
+that an online publication reprices a filled basket and preserves its quantities.
+The French and Moroccan Arabic previews both rendered the real Casablanca
+carrot price and product photo.
+
+**Production setup.** The [HCP snapshot delivery guide](docs/hcp-snapshot-delivery.md)
+defines the input and activation workflow. The attachment was received
+directly from the data engineer. Publishing an immutable release and
+configuring the app host remain prerequisites for GitHub deployment.
+Joint pilot acceptance remains open.
 
 **Local feasibility check, 2026-12-08.** A temporary rehearsal verified the three
 sample price conversions and switched between synthetic files while an open
 connection kept reading the previous version. It also rejected a file with an
 unsupported schema version and restored the old file after a manual rollback.
-The production updater and staging acceptance tests are still open.
+That rehearsal informed the updater used in the December 16 verification.
 
 The data engineer builds and validates a new standalone SQLite file outside the live API. Both engineers compare sample API results with HCP and check identifiers across releases, schema version, dataset version, publication date, periods, source, uniqueness, foreign keys, valid units, positive reference quantities, non-negative prices and explicit missing values.
 

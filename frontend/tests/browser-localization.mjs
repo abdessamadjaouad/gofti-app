@@ -272,10 +272,12 @@ async function selectCasablanca(page) {
 // Model the pilot by serving only Casablanca from the synthetic multi-city snapshot.
 async function checkSoleCity(context) {
   const page = await context.newPage()
-  await page.route('**/api/v1/cities', async route => {
+  await page.route('**/api/v1/coverage', async route => {
     const response = await route.fetch()
-    const cities = await response.json()
-    await route.fulfill({ response, json: cities.filter(city => city.name === 'Casablanca') })
+    const coverage = await response.json()
+    await route.fulfill({ response, json: {
+      ...coverage, cities: coverage.cities.filter(city => city.name === 'Casablanca'),
+    } })
   })
   await page.goto(origin + '/fr/app/')
   await page.getByRole('button', { name: /^Ville .*Casablanca/ }).waitFor()
@@ -289,22 +291,33 @@ async function checkRecovery(context) {
   const page = await context.newPage()
   await page.setViewportSize({ width: 320, height: 800 })
   let startupFailure = true
-  let newDataset = false
-  await page.route('**/api/v1/metadata', async route => {
+  let version = 'demo-5'
+  let newPrice = 14000
+  await page.route('**/api/v1/coverage', async route => {
     if (startupFailure) return route.fulfill({ status: 503, json: { detail: 'Synthetic service failure' } })
-    if (!newDataset) return route.continue()
+    if (version === 'demo-5') return route.continue()
     const response = await route.fetch()
-    await route.fulfill({ response, json: { ...await response.json(), dataset_version: 'demo-reconnect' } })
+    const coverage = await response.json()
+    await route.fulfill({ response, json: {
+      ...coverage, publication: { ...coverage.publication, dataset_version: version },
+    } })
+  })
+  await page.route('**/api/v1/products?*', async route => {
+    if (version === 'demo-5') return route.continue()
+    const response = await route.fetch()
+    await route.fulfill({
+      response, headers: { ...response.headers(), 'x-gofti-dataset-version': version },
+    })
   })
   await page.route('**/api/v1/products/lookup?*', async route => {
     const response = await route.fetch()
     const body = await response.json()
-    if (!newDataset) return route.fulfill({ response })
+    if (version === 'demo-5') return route.fulfill({ response })
     await route.fulfill({ response, json: {
       ...body,
-      publication: { ...body.publication, dataset_version: 'demo-reconnect' },
+      publication: { ...body.publication, dataset_version: version },
       products: body.products.map(product => ({
-        ...product, price_milli_mad: product.id === 1 ? 14000 : product.price_milli_mad,
+        ...product, price_milli_mad: product.id === 1 ? newPrice : product.price_milli_mad,
       })),
     } })
   })
@@ -329,7 +342,7 @@ async function checkRecovery(context) {
   await page.getByText(/^Hors connexion\./).waitFor()
   assert.equal(await total.isVisible(), false)
   await checkFit(page)
-  const failed = page.waitForEvent('requestfailed', request => new URL(request.url()).pathname === '/api/v1/metadata')
+  const failed = page.waitForEvent('requestfailed', request => new URL(request.url()).pathname === '/api/v1/coverage')
   await retry.click()
   await failed
   await retry.waitFor()
@@ -343,11 +356,19 @@ async function checkRecovery(context) {
   await context.setOffline(true)
   await page.getByText(/^Hors connexion\./).waitFor()
   startupFailure = false
-  newDataset = true
+  version = 'demo-reconnect'
   await context.setOffline(false)
   await total.getByText('7,00 MAD').waitFor()
   await page.getByText('0,5 kg', { exact: true }).waitFor()
   await page.getByText('Les prix de votre panier ont été mis à jour.').waitFor()
+  // Discover another publication through the catalog while the connection stays up.
+  version = 'demo-online-update'
+  newPrice = 16000
+  await page.getByRole('link', { name: 'Accueil', exact: true }).click()
+  await page.getByText('Les prix de votre panier ont été mis à jour.').waitFor()
+  await page.getByRole('link', { name: 'Panier', exact: true }).click()
+  await total.getByText('8,00 MAD').waitFor()
+  await page.getByText('0,5 kg', { exact: true }).waitFor()
   await page.close()
 }
 
@@ -356,7 +377,7 @@ async function checkStartupTimeout(context) {
   const page = await context.newPage()
   let release
   const stalled = new Promise(resolve => { release = resolve })
-  await page.route('**/api/v1/metadata', async route => {
+  await page.route('**/api/v1/coverage', async route => {
     await stalled
     await route.continue().catch(() => {})
   })

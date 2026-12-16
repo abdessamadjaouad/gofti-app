@@ -1,5 +1,5 @@
 import { render } from 'preact'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { classifyFailure, loadCoverage, lookupProducts, type Product } from './api'
 import { addProduct, money, repriceBasket, summarize, type Basket } from './basket'
 import { BasketView } from './BasketView'
@@ -142,6 +142,10 @@ function App() {
       if (syncRequest.current === request) syncRequest.current = null
     }
   }
+
+  // Catalogue requests can discover a publication while the app is already online.
+  // sync() reads the current basket and request state from refs.
+  const handlePublicationChange = useCallback(() => { void sync() }, [])
 
   // Start the API gate once. Removing the effect aborts any pending startup fetch so
   // an unmounted or replaced app cannot update state.
@@ -397,7 +401,9 @@ function App() {
             {phase === 'loading' && <p role="status">{t('loadingCities')}</p>}
             {phase === 'offline' && <p>{t('reconnect')}</p>}
             {cities.length > 0 && <CityPicker city={city} cities={cities} disabled={!canShop} onChange={selectCity} />}
-            {online && data && city && <Catalog key={city.id} cityId={city.id} categories={data.categories} busy={busy} add={add} />}
+            {online && data && city && <Catalog key={city.id} cityId={city.id}
+              datasetVersion={data.publication.dataset_version} categories={data.categories} busy={busy}
+              add={add} onPublicationChange={handlePublicationChange} />}
             {online && data && !city && <p>{cities.length ? t('chooseCityPrices') : t('noCities')}</p>}
           </>}
           {tab === 'panier' && <BasketView basket={basket} update={setQuantity} remove={remove} clear={clearBasket}

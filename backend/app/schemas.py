@@ -25,6 +25,14 @@ class Publication(BaseModel):
     source_ar: str | None = None
 
 
+class Coverage(BaseModel):
+    """One release supplies all three pieces of catalogue startup data."""
+
+    cities: list[City]
+    categories: list[Category]
+    publication: Publication
+
+
 class Product(BaseModel):
     id: int
     name: str

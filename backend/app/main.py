@@ -4,7 +4,7 @@ import sqlite3
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -12,8 +12,11 @@ from pydantic import Field
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import Message, Receive, Scope, Send
 
-from .database import SnapshotUnavailable, list_categories, list_cities, lookup_products, read_publication, search_products
-from .schemas import Category, City, Product, ProductLookup, Publication
+from .database import (
+    SnapshotUnavailable, list_categories, list_cities, lookup_products, read_coverage,
+    read_publication, search_products,
+)
+from .schemas import Category, City, Coverage, Product, ProductLookup, Publication
 
 
 def accepts_gzip(accept_encoding: str) -> bool:
@@ -91,8 +94,7 @@ async def unavailable(request: Request, error: SnapshotUnavailable):
 def health():
     """Check that the cities and publication metadata are readable. This is a readiness
     check for the demo, with broader snapshot validation planned."""
-    read_publication()
-    list_cities()
+    read_coverage()
     return {"status": "ok"}
 
 
@@ -116,8 +118,19 @@ def categories():
     return [dict(row) for row in list_categories()]
 
 
-@app.get("/api/v1/products", response_model=list[Product])
+@app.get("/api/v1/coverage", response_model=Coverage)
+def coverage():
+    """Serve the startup data in one read so activation cannot split it across releases."""
+    cities, categories, publication = read_coverage()
+    return Coverage(cities=[City(**dict(row)) for row in cities],
+                    categories=[Category(**dict(row)) for row in categories], publication=publication)
+
+
+@app.get("/api/v1/products", response_model=list[Product], responses={200: {
+    "headers": {"X-Gofti-Dataset-Version": {"schema": {"type": "string"}}},
+}})
 def products(
+    response: Response,
     city_id: int = Query(gt=0, le=9_007_199_254_740_991),
     q: str = Query(default="", max_length=200),
     limit: int = Query(default=20, ge=1, le=100),
@@ -126,9 +139,11 @@ def products(
 ):
     """Validate search and page inputs, then delegate the query to database.py. Attach
     photos by slug here because those files belong to the app."""
-    rows = search_products(city_id, q, limit, offset, category_id)
-    if rows is None:
+    page = search_products(city_id, q, limit, offset, category_id)
+    if page is None:
         raise HTTPException(status_code=404, detail="Ville inconnue.")
+    rows, version = page
+    response.headers["X-Gofti-Dataset-Version"] = version
     return [product_response(row) for row in rows]
 
 
@@ -155,11 +170,35 @@ def products_by_id(
 web_dist = os.environ.get("GOFTI_WEB_DIST")
 PHOTO_DIR = (Path(web_dist) if web_dist else Path(__file__).resolve().parents[2] / "frontend/public") / "images"
 PRODUCT_PHOTOS = {path.stem: f"/images/{path.name}" for path in PHOTO_DIR.glob("*.webp")}
+# Reuse the existing licensed images for matching HCP variants. These keys use
+# the publisher's stable IDs. A dedicated HCP image can supersede its alias.
+HCP_PHOTO_ALIASES = {
+    "hcp-2": "bananes-locales-demo",
+    "hcp-12": "carottes-demo",
+    "hcp-14": "choux-fleurs-demo",
+    "hcp-17": "couscouss-en-paquet-demo",
+    "hcp-24": "eaux-minerales-non-gazeuses-demo",
+    "hcp-39": "lait-frais-pasteurise-demo",
+    "hcp-40": "lentilles-en-vrac-demo",
+    "hcp-49": "oeufs-industriels-demo",
+    "hcp-50": "oignons-secs-demo",
+    "hcp-55": "oranges-navels-demo",
+    "hcp-59": "pain-baguette-demo",
+    "hcp-62": "spaghetti-aux-oeufs-demo",
+    "hcp-68": "pomme-golden-locale-demo",
+    "hcp-70": "pomme-de-terre-rouge-demo",
+    "hcp-71": "poulet-roumi-prepare-demo",
+    "hcp-79": "sardines-petit-demo",
+    "hcp-85": "tomates-demo",
+    "hcp-95": "yaourt-vanille-demo",
+}
 
 
 def product_response(row: sqlite3.Row) -> Product:
     """Use owned assets named after product slugs so the snapshot needs no image URLs."""
-    return Product(**dict(row), image_url=PRODUCT_PHOTOS.get(row["slug"]))
+    slug = row["slug"]
+    photo = PRODUCT_PHOTOS.get(slug) or PRODUCT_PHOTOS.get(HCP_PHOTO_ALIASES.get(slug, ""))
+    return Product(**dict(row), image_url=photo)
 
 
 if web_dist:

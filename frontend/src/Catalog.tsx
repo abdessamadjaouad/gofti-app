@@ -8,9 +8,11 @@ import { localizedName, useCopy } from './locale'
 
 interface Props {
   cityId: number
+  datasetVersion: string
   categories: Category[]
   busy: boolean
   add: (product: Product) => void
+  onPublicationChange: () => void
 }
 
 interface CatalogResult {
@@ -24,7 +26,7 @@ interface CatalogResult {
 
 // Keep search state here because only the catalog uses it. Wait briefly after typing,
 // and cancel obsolete requests so older results cannot replace newer ones.
-export function Catalog({ cityId, categories, busy, add }: Props) {
+export function Catalog({ cityId, datasetVersion, categories, busy, add, onPublicationChange }: Props) {
   const { locale, t } = useCopy()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
@@ -38,8 +40,13 @@ export function Catalog({ cityId, categories, busy, add }: Props) {
     // lookahead item tells us there's another batch, so don't display it yet.
     const timer = setTimeout(() => {
       searchProducts(cityId, query, category, page, controller.signal).then(
-        batch => {
+        ({ version, products: batch }) => {
           if (controller.signal.aborted) return
+          // A new version invalidates all earlier pages and the basket's price inputs.
+          if (version !== datasetVersion) {
+            onPublicationChange()
+            return
+          }
           setResult(previous => {
             const earlier = page > 0 && previous?.key === searchKey ? previous.items : []
             const visibleIds = new Set(earlier.map(product => product.id))
@@ -60,7 +67,7 @@ export function Catalog({ cityId, categories, busy, add }: Props) {
       )
     }, page === 0 && query ? 250 : 0)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [cityId, query, category, page, searchKey, attempt])
+  }, [cityId, query, category, page, searchKey, attempt, datasetVersion, onPublicationChange])
   // Hide old results as soon as filters change, before the new request returns.
   const current = result?.key === searchKey ? result : undefined
   const loading = current?.settledPage !== page || current?.settledAttempt !== attempt

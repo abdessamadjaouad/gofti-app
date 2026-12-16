@@ -5,7 +5,7 @@
 | Reference | GOFTI-CDC-002 |
 | Version | 2.1 application baseline for V1 |
 | Date | 2026-12-16 |
-| Status | V1 implemented with a synthetic snapshot. Joint pilot acceptance pending. |
+| Status | V1 implemented. The Casablanca snapshot is validated locally. Joint pilot acceptance pending. |
 | Source | Gofti_Cahier_des_charges_v2.0.pdf and the online-only V1 decisions |
 | Team | 1 Software Engineer, 1 Data Engineer |
 | Audience | Developers, maintainers and coding agents |
@@ -223,7 +223,13 @@ City, category and product identifiers, and product slugs, must remain stable ac
 | Failure recovery | Preserve the last valid deployed snapshot if publication fails. Never modify the live database file directly. |
 | Reusability | Maintain validated analytical data independently of the application-specific SQLite export. |
 
-**TBD:** physical DDL, price representation, period format, publication cadence and recovery procedure. Both engineers must agree on the contract using actual HCP files before production integration.
+The [HCP delivery guide](docs/hcp-snapshot-delivery.md) describes the SQLite
+2.2 export received for Casablanca and the GitHub delivery workflow. The
+receiver keeps the original export and builds a separate read-only catalogue
+before activation. It converts prices from MAD to integer milli-MAD with
+decimal half-up rounding and serves the most recent observation year for
+each city. Both engineers review the source mapping and publisher contract
+before production automation is enabled.
 
 ## 6. Backend and API contract
 
@@ -239,6 +245,7 @@ Implement a small read-only REST API using FastAPI and Pydantic. Use `sqlite3`, 
 | GET | `/api/v1/categories` | Product categories |
 | GET | `/api/v1/products` | Paginated products, filters and prices for a city |
 | GET | `/api/v1/metadata` | Dataset version, period, publication date and source |
+| GET | `/api/v1/coverage` | Cities, categories and publication from one snapshot generation |
 | GET | `/health` | Service health |
 
 V1 exposes a read-only price API. Price lookups can send city and stable product IDs. Quantities, basket totals and History stay with the shopper. V2 will keep user data in a separate writable database alongside the read-only price snapshot.
@@ -256,6 +263,10 @@ V1 exposes a read-only price API. Price lookups can send city and stable product
 Example request: `GET /api/v1/products?city_id=1&q=tomate&limit=20&offset=0`. This is an illustrative request, not evidence of an actual city ID.
 
 Product responses must expose the product ID, name, slug, category, unit, price (or JSON `null`), reference quantity, currency (`MAD`), reference period and image URL if available. Resolve the image URL from application-managed assets independently of ETL. Exact JSON field naming and numeric encoding are subject to the final OpenAPI contract.
+
+Catalogue pages also return `X-Gofti-Dataset-Version` from the same snapshot
+as their prices. On a version change, the web app refreshes coverage and
+reprices the existing basket before accepting products from the new release.
 
 Use deterministic ordering across pages. Return an empty list for valid searches with no matches. Return consistent HTTP errors for invalid parameters, absent resources and internal failures; never leak sensitive implementation details. Document request and response schemas and errors through OpenAPI.
 

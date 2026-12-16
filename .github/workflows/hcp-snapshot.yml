@@ -1,0 +1,114 @@
+name: Receive HCP snapshot
+
+on:
+  repository_dispatch:
+    types: [hcp_snapshot_published]
+  workflow_dispatch:
+    inputs:
+      dataset_version:
+        description: Published HCP version, for example 2026-12-16.1
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: gofti-hcp-snapshot
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.delivery.outputs.version }}
+    env:
+      PUBLISHER: Anass-NB/hcp_annuaire_stats
+      DATASET_VERSION: ${{ github.event.client_payload.dataset_version || inputs.dataset_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Fetch and validate the immutable publisher release
+        id: delivery
+        env:
+          GH_TOKEN: ${{ secrets.HCP_RELEASE_READ_TOKEN || github.token }}
+        run: |
+          version=$(python -m backend.snapshots version "$DATASET_VERSION")
+          tag="hcp-$version"
+          asset="$tag.sqlite"
+          gh api "repos/$PUBLISHER/releases/tags/$tag" |
+            jq -e --arg asset "$asset" '
+              .immutable == true and .draft == false and .prerelease == false and
+              any(.assets[]; .name == $asset and .size > 0 and .size <= 67108864) and
+              any(.assets[]; .name == ($asset + ".sha256") and .size > 0 and .size < 256)
+            ' >/dev/null
+          gh release download "$tag" --repo "$PUBLISHER" --dir delivery \
+            --pattern "$asset" --pattern "$asset.sha256"
+          python -m backend.snapshots check "delivery/$asset" \
+            --version "$version" --checksum-file "delivery/$asset.sha256"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-hcp-snapshot
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    if: vars.GOFTI_DEPLOY_SNAPSHOTS == 'true'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: hcp-production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-hcp-snapshot
+          path: delivery/
+      - name: Verify again and activate on the app host
+        env:
+          DATASET_VERSION: ${{ needs.validate.outputs.version }}
+          DEPLOY_HOST: ${{ vars.GOFTI_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.GOFTI_DEPLOY_USER }}
+          REMOTE_CHECKOUT: ${{ vars.GOFTI_REMOTE_CHECKOUT }}
+          SNAPSHOT_DIR: ${{ vars.GOFTI_SNAPSHOT_DIR }}
+          PROBE_URL: ${{ vars.GOFTI_PROBE_URL }}
+          DEPLOY_KEY: ${{ secrets.GOFTI_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.GOFTI_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          : "${DEPLOY_HOST:?}" "${DEPLOY_USER:?}" "${REMOTE_CHECKOUT:?}" "${SNAPSHOT_DIR:?}" "${PROBE_URL:?}"
+          : "${DEPLOY_KEY:?}" "${KNOWN_HOSTS:?}"
+          umask 077
+          ssh_files=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_files"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_files/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$ssh_files/known_hosts"
+          asset="delivery/hcp-$DATASET_VERSION.sqlite"
+          read -r sha256 _ < "$asset.sha256"
+          remote=$(python3 - "$sha256" <<'PY'
+          import os
+          import shlex
+          import sys
+
+          checkout, directory, probe_url, version = (
+              os.environ[key] for key in ("REMOTE_CHECKOUT", "SNAPSHOT_DIR", "PROBE_URL", "DATASET_VERSION")
+          )
+          print("cd " + shlex.quote(checkout) + " && exec " + shlex.join([
+              "python3", "-m", "backend.snapshots", "apply", "-", "--version", version,
+              "--sha256", sys.argv[1], "--directory", directory, "--probe-url", probe_url,
+          ]))
+          PY
+          )
+          ssh -o BatchMode=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_files/known_hosts" \
+            -i "$ssh_files/key" -l "$DEPLOY_USER" -- "$DEPLOY_HOST" "$remote" < "$asset"

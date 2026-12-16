@@ -46,17 +46,33 @@ def list_cities():
     """Return city IDs, display names and reference years in a stable order for the
     picker."""
     with open_snapshot() as db:
-        label = arabic_name(db, "cities")
-        return db.execute(
-            f"SELECT id, name, {label} AS name_ar, reference_year FROM cities ORDER BY name, id"
-        ).fetchall()
+        return cities_from(db)
+
+
+def cities_from(db: sqlite3.Connection):
+    """Read the city labels and current periods on the caller's connection."""
+    label = arabic_name(db, "cities")
+    return db.execute(
+        f"SELECT id, name, {label} AS name_ar, reference_year FROM cities ORDER BY name, id"
+    ).fetchall()
 
 
 def list_categories():
     """Use the snapshot's stable IDs so the catalog filters survive renamed labels."""
     with open_snapshot() as db:
-        label = arabic_name(db, "categories")
-        return db.execute(f"SELECT id, name, {label} AS name_ar FROM categories ORDER BY name, id").fetchall()
+        return categories_from(db)
+
+
+def categories_from(db: sqlite3.Connection):
+    """Read category labels without opening another generation of the snapshot."""
+    label = arabic_name(db, "categories")
+    return db.execute(f"SELECT id, name, {label} AS name_ar FROM categories ORDER BY name, id").fetchall()
+
+
+def read_coverage():
+    """Give startup a consistent set of cities, filters and release information."""
+    with open_snapshot() as db:
+        return cities_from(db), categories_from(db), publication_from(db)
 
 
 def search_products(city_id: int, query: str, limit: int, offset: int, category_id: int | None = None):
@@ -72,7 +88,7 @@ def search_products(city_id: int, query: str, limit: int, offset: int, category_
         category_ar = arabic_name(db, "categories", "c.")
         db.create_function("search_text", 1, search_text, deterministic=True)
         normalized_query = search_text(query.strip())
-        return db.execute(
+        rows = db.execute(
             f"""
             SELECT p.id, p.name, {product_ar} AS name_ar, p.slug,
                    c.name AS category, {category_ar} AS category_ar, p.unit,
@@ -87,6 +103,7 @@ def search_products(city_id: int, query: str, limit: int, offset: int, category_
             """,
             (city["reference_year"], city_id, normalized_query, normalized_query, category_id, category_id, limit, offset),
         ).fetchall()
+        return rows, publication_from(db).dataset_version
 
 
 def lookup_products(city_id: int, ids: list[int]):
