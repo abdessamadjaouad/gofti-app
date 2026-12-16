@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { loadCoverage, lookupProducts } from '../src/api'
+import { classifyFailure, loadCoverage, lookupProducts } from '../src/api'
 
+afterEach(() => vi.useRealTimers())
 afterEach(() => vi.unstubAllGlobals())
 
 it('reads available cities and the data source from the API', async () => {
@@ -13,7 +14,9 @@ it('reads available cities and the data source from the API', async () => {
   vi.stubGlobal('fetch', request)
   const signal = new AbortController().signal
   expect(await loadCoverage(signal)).toEqual({ cities, categories, publication })
-  expect(request).toHaveBeenCalledWith('/api/v1/metadata', { signal })
+  expect(request).toHaveBeenCalledWith('/api/v1/metadata', {
+    signal: expect.any(AbortSignal), cache: 'no-store',
+  })
 })
 
 it('reports a failed publication request even when the city list succeeds', async () => {
@@ -32,4 +35,37 @@ it('rejects mixed publications when a large basket needs more than one lookup', 
   })))
   const ids = Array.from({ length: 101 }, (_, index) => index + 1)
   await expect(lookupProducts(9, ids, new AbortController().signal)).rejects.toThrow('snapshot changed')
+})
+
+it('bounds startup coverage with a timeout and aborts its request', async () => {
+  vi.useFakeTimers()
+  let aborted = false
+  vi.stubGlobal('fetch', (_path: string, init: RequestInit) => new Promise(() => {
+    init.signal?.addEventListener('abort', () => { aborted = true })
+  }))
+  const pending = loadCoverage(new AbortController().signal, 5000)
+  const assertion = expect(pending).rejects.toMatchObject({ name: 'TimeoutError' })
+  await vi.advanceTimersByTimeAsync(5000)
+  await assertion
+  expect(aborted).toBe(true)
+})
+
+it('bounds lookup recovery with a timeout and propagates caller cancellation', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
+  const controller = new AbortController()
+  const pending = lookupProducts(9, [1], controller.signal, 5000)
+  const assertion = expect(pending).rejects.toMatchObject({ name: 'TimeoutError' })
+  await vi.advanceTimersByTimeAsync(5000)
+  await assertion
+
+  const cancelled = lookupProducts(9, [1], controller.signal, 5000)
+  controller.abort()
+  await expect(cancelled).rejects.toMatchObject({ name: 'AbortError' })
+})
+
+it('classifies network failures separately from service failures', () => {
+  expect(classifyFailure(new TypeError('Failed to fetch'))).toBe('offline')
+  expect(classifyFailure(new Error('HTTP 503'))).toBe('service')
+  expect(classifyFailure(new DOMException('Request timed out', 'TimeoutError'))).toBe('service')
 })

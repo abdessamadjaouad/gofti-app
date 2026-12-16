@@ -1,6 +1,7 @@
 import './language.css'
 
-// Carry the matching section anchor over and remember explicit language choices.
+// Carry the matching section anchor and query across a language switch. The
+// localized URL already stores the language, so no browser preference is written.
 for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-language]')) {
   // The actual href also works when JavaScript is disabled.
   const destination = new URL(link.href)
@@ -11,7 +12,4 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-language
   }
   syncAnchor()
   window.addEventListener('hashchange', syncAnchor)
-  link.addEventListener('click', () => {
-    try { localStorage.setItem('gofti.locale', link.dataset.language ?? 'fr') } catch { /* The link can still navigate. */ }
-  })
 }

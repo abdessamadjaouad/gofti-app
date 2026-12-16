@@ -4,16 +4,16 @@ import { translate, type Locale, type Message } from './locale'
 export type Unit = 'g' | 'ml' | 'piece'
 export type BasketLine = Pick<Product, 'id' | 'name' | 'name_ar' | 'unit' | 'reference_quantity' | 'price_milli_mad' | 'reference_period'> & {
   quantity: number
-  // Optional because baskets saved before photos were added still need to open.
+  // Optional because catalog responses may have no licensed photo.
   image_url?: Product['image_url']
 }
 export interface Basket { city: City; source: string; source_ar?: string | null; lines: BasketLine[]; datasetVersion?: string }
-export interface Estimate { savedAt: string; basket: Basket; subtotalCents: string; complete: boolean }
 
 // Keep storage units stable while showing familiar shopping units in the UI. Grams
 // display as kilos and millilitres as litres.
 const unitLabels = { g: 'unitKg', ml: 'unitL', piece: 'unitPiece' } satisfies Record<Unit, Message>
 
+// Turn a stored base unit into the short unit label shown beside quantities.
 export function displayUnit(unit: Unit, locale: Locale = 'fr') {
   return translate(locale, unitLabels[unit])
 }
@@ -64,8 +64,9 @@ export function summarize(lines: BasketLine[]) {
   return { subtotal, complete }
 }
 
-// Keep the requested quantities when changing cities or reusing an estimate.
-// If an ID disappeared or its unit changed, its old quantity has no safe new price.
+// Keep the requested quantities when changing cities, refreshing or repricing after
+// a publication change. If an ID disappeared or its unit changed, its old quantity
+// has no safe new price, so the line becomes explicitly unavailable.
 export function repriceBasket(previous: Basket, city: City, source: string, datasetVersion: string, products: Product[], sourceAr?: string | null): Basket {
   const byId = new Map(products.map(product => [product.id, product]))
   const lines = previous.lines.map(line => {
@@ -93,8 +94,9 @@ export function money(cents: bigint, locale: Locale = 'fr') {
     .map(part => part.type === 'fraction' ? fraction : part.value).join('')
 }
 
-// One tap adds a reference quantity. Match lines by product ID and keep their existing
-// price. For a product without a reference quantity, use one piece, kilo or litre.
+// One tap adds a reference quantity to the in-memory basket. Match lines by product
+// ID and keep their existing price. For a product without a reference quantity, use
+// one piece, kilo or litre.
 export function addProduct(basket: Basket, product: Product): Basket {
   const step = product.reference_quantity ?? (product.unit === 'piece' ? 1 : 1000)
   const existing = basket.lines.find(line => line.id === product.id)
@@ -113,11 +115,4 @@ export function addProduct(basket: Basket, product: Product): Basket {
     ...basket,
     lines: [...basket.lines, { id, name, ...(name_ar ? { name_ar } : {}), unit, reference_quantity, reference_period, price_milli_mad, image_url, quantity: step }],
   }
-}
-
-// Save a copy of the basket so history can stand on its own. Store the total as a
-// string because JSON cannot encode a BigInt directly.
-export function snapshotEstimate(basket: Basket, savedAt: string): Estimate {
-  const { subtotal, complete } = summarize(basket.lines)
-  return { savedAt, basket: structuredClone(basket), subtotalCents: String(subtotal), complete }
 }

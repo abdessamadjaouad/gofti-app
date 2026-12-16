@@ -92,7 +92,6 @@ button:disabled { opacity: .55; cursor: default; }
 .secondary { color: var(--green); background: var(--mint); border-color: transparent; }
 .text-button { color: var(--green); background: transparent; border-color: transparent; }
 .text-link { color: var(--green); font-weight: 650; }
-.primary-wide { width: 100%; margin-top: .65rem; }
 .row, .actions, .total {
   display: flex;
   align-items: baseline;
@@ -106,32 +105,8 @@ button:disabled { opacity: .55; cursor: default; }
 .basket-product { display: flex; align-items: center; gap: .75rem; }
 .basket-product small { display: block; margin-top: .25rem; }
 .basket-actions { margin-top: .65rem; }
-.estimate-list { display: grid; gap: .6rem; }
-.estimate-card {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
-  align-items: center;
-  margin: 0;
-  gap: .5rem;
-  text-align: start;
-  color: inherit;
-  overflow-wrap: anywhere;
-}
-.estimate-card:hover { border-color: var(--green); }
-.estimate-card .icon { width: 1rem; color: var(--green); }
-.estimate-summary, .estimate-amount { display: grid; gap: .2rem; }
-.estimate-summary time, .estimate-card small { color: var(--muted); font-size: .8rem; font-weight: 400; }
-.estimate-amount { text-align: end; }
-.estimate-amount .price, .history-detail .total strong { font-variant-numeric: tabular-nums; }
 .history-empty { display: flex; align-items: flex-start; gap: .75rem; margin-top: 1rem; }
 .history-empty p { color: var(--muted); margin: .25rem 0 0; }
-.history-date { color: var(--muted); margin: .45rem 0 .25rem; }
-.history-detail h2 { margin-top: 1.25rem; }
-.history-detail ul { margin-top: .5rem; }
-.history-detail .total { background: var(--mint); border-radius: .75rem; padding: .75rem; }
-.history-detail .total strong { min-width: 0; overflow-wrap: anywhere; }
-.danger { color: var(--danger); margin-top: .75rem; }
 dialog { width: min(calc(100% - 2rem), 25rem); border: 1px solid var(--line); border-radius: 1rem; }
 dialog::backdrop { background: #17221b80; }
 .option-row {

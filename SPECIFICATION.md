@@ -3,17 +3,17 @@
 | Field | Value |
 | --- | --- |
 | Reference | GOFTI-CDC-002 |
-| Version | 2.0 |
-| Date | 2026-12-06 |
-| Status | Proposed baseline, pending team validation |
-| Source | Gofti_Cahier_des_charges_v2.0.pdf |
+| Version | 2.1 application baseline for V1 |
+| Date | 2026-12-16 |
+| Status | V1 implemented with a synthetic snapshot. Joint pilot acceptance pending. |
+| Source | Gofti_Cahier_des_charges_v2.0.pdf and the online-only V1 decisions |
 | Team | 1 Software Engineer, 1 Data Engineer |
 | Audience | Developers, maintainers and coding agents |
 | Market / UI languages | Morocco / French and Moroccan Arabic |
 
 ## 0. How to use this specification
 
-This file is the implementation-oriented English counterpart of the Gofti v2.0 cahier des charges. Preserve the functional requirement IDs (`EF-*`), business rule IDs (`RM-*`), non-functional requirement IDs (`ENF-*`) and integration requirement IDs (`DATA-01`, `API-01`) in implementation tasks and acceptance tests.
+This file is the implementation-oriented English counterpart of the Gofti v2.0 cahier des charges. Preserve the functional requirement IDs (`EF-*`), business rule IDs (`RM-*`), non-functional requirement IDs (`ENF-*`) and integration requirement IDs (`DATA-01`, `API-01`) in implementation tasks and acceptance tests. EF-07 and EF-08 retain their IDs for deferred V2 behavior. EF-11 now covers the connection requirement and recovery. EF-12 covers sharing.
 
 - **MUST / MUST NOT:** mandatory requirements of the proposed baseline.
 - **Target:** a design goal to verify through measurement, not an existing measured result.
@@ -49,11 +49,11 @@ Moroccan households, families, students and consumers planning food expenditure.
 
 ### In scope
 
-City selection, product catalog, text search, category filters, real product photographs, grocery basket, quantity changes, price estimation, local history, data source information, PWA installation, limited offline use, and an independent data pipeline with a read-only consultation API.
+City selection, product catalog, text search, category filters, real product photographs, grocery basket, quantity changes, price estimation, basket sharing, History preview, data source information, standalone installation, connection recovery, and an independent data pipeline with a read-only consultation API.
 
 ### Out of scope
 
-User accounts, cloud synchronization, automatic geolocation, barcode scanning, voice search, AI features, merchant or supermarket comparisons, real-time prices, native mobile apps, push notifications, payments, advanced monthly budgeting, administration UI, languages beyond French and Moroccan Arabic, and microservices.
+V2 covers accounts and database-backed baskets and History. V1 excludes offline shopping, persistent shopper state, automatic geolocation, barcode scanning, voice search, AI features, merchant or supermarket comparisons, real-time prices, native mobile apps, background synchronization, push notifications, payments, advanced monthly budgeting, administration UI, languages beyond French and Moroccan Arabic, and microservices.
 
 ### Data feasibility gate
 
@@ -61,38 +61,39 @@ Before integrating production prices, verify the actual HCP files contain moneta
 
 ## 2. Functional requirements
 
-All requirements below are mandatory for the MVP baseline.
+V1 requires the behavior below. EF-07 and EF-08 retain the V2 saving and reuse requirements.
 
 | ID | Requirement | Expected behavior |
 | --- | --- | --- |
-| EF-01 | City selection | List covered cities, select or change a city, persist the selection locally and display its prices. |
+| EF-01 | City selection | Load cities from the snapshot. Automatically select the sole city. Allow city selection for the current session when several are available. |
 | EF-02 | Catalog | Browse products, search by name, filter by category and paginate results. |
 | EF-03 | Product information | Display name, real photograph or fallback, estimated price, unit and reference period. Clearly identify unavailable prices. |
-| EF-04 | Basket | Add and remove products, edit quantities, clear the basket and automatically persist its state locally. |
+| EF-04 | Basket | Add and remove products, edit quantities, clear the basket. Keep it in app memory. Explain that closing or refreshing clears it and request a browser leave confirmation for a nonempty basket where supported. |
 | EF-05 | Estimation | Compute line costs and basket total according to the business rules. Clearly identify incomplete estimates. |
 | EF-06 | City change | Preserve basket products and quantities, retrieve prices for the new city and recalculate. Handle failed refreshes without misrepresenting stale prices. |
-| EF-07 | History | Save, list, inspect and delete estimates. Preserve the original values of saved estimates. |
-| EF-08 | Reuse history | Reconstruct a basket from a previous estimate using currently available prices. Do not modify the original estimate. |
+| EF-07 | History | V1 keeps a clickable History tab with a coming-soon screen. V2 adds account-based saving, viewing and deletion of immutable estimates. |
+| EF-08 | Reuse history | Deferred to V2. Reconstruct a basket at currently available prices while keeping the saved estimate intact. |
 | EF-09 | Information | Present Gofti, HCP, reference periods, data update date and the estimated nature of prices. |
-| EF-10 | Installation | Support home-screen installation on compatible browsers, with normal web access otherwise. |
-| EF-11 | Offline operation | After successful initial caching, support access to the basket, history and local calculations without a connection. |
+| EF-10 | Installation | Support a standalone home-screen shortcut on compatible browsers. Launch directly into the app in the language used at installation. Keep normal web access. |
+| EF-11 | Connection required | Gate shopping on a successful API startup. Pause when disconnected, offer Retry and recover on reconnection while keeping the running basket. |
+| EF-12 | Share basket | Share localized basket text through the device share sheet with a copy-text fallback. Include city, items, quantities, estimated prices and the total or known subtotal. |
 
-**Primary user flow:** select city → search for product → add to basket → adjust quantities → view estimate → save estimate.
+**Primary user flow:** select city → search for product → add to basket → adjust quantities → view estimate → optionally share basket.
 
 ## 3. User interface and mobile experience
 
 ### 3.1 Screens
 
-Use a persistent bottom navigation bar with four localized labels. Keep the active view and local basket when shoppers switch languages. Mirror reading direction and directional controls in Arabic.
+Use a persistent bottom navigation bar with four localized labels. Use the locale URL as the source of truth. Keep the active view and in-memory basket when shoppers switch languages. Neutral URLs default to French. Mirror reading direction and directional controls in Arabic.
 
 | Screen | Content |
 | --- | --- |
 | Accueil | City selector, search, category filters, product catalog and prices. |
-| Panier | Selected products, quantities, line costs, total and save action. |
-| Historique | Saved estimates, details, deletion and reuse. |
-| Plus | Project information, HCP source, periods, installation and local storage information. |
+| Panier | Selected products, quantities, line costs, total or known subtotal, temporary-basket notice and share action. |
+| Historique | Coming-soon screen for saving estimates with a future account. |
+| Plus | Project information, HCP source, periods, installation and appearance. Follow the device theme by default and allow a session-only override. |
 
-Use the existing visual prototype as the design reference. Keep layouts mobile-first, clean and responsive, with comfortable touch targets, limited animations and no horizontal overflow at 320 CSS pixels or above. Handle loading, empty results, offline status, errors and unavailable prices explicitly.
+Use the existing visual prototype as the design reference. Keep layouts mobile-first, clean and responsive, with comfortable touch targets, limited animations and no horizontal overflow at 320 CSS pixels or above. Handle loading, empty results, connection and service failures and unavailable prices explicitly.
 
 ### 3.2 Visual identity
 
@@ -118,19 +119,35 @@ Use Inter with an optimized, locally hosted WOFF2 file and a system font fallbac
 - Provide a lightweight fallback when a photo is absent or fails to load. Provide appropriate alternative text.
 - Use images with suitable usage rights and retain license/source information. Image sources are TBD.
 
-### 3.4 PWA and offline behavior
+### 3.4 Installation, connectivity and caching
 
-Provide a web app manifest, install icons, service worker, HTTPS and standalone display support. Cache resources needed to open the app after a successful first visit. The application remains usable as a standard website when installation is unsupported.
+Serve a web app manifest, install icons and the standalone app over HTTPS.
+Preserve existing shortcut identity and legacy entry URLs. New shortcuts open
+the matching localized app. Keep the public site on separate routes.
 
-| Operation | Offline support |
-| --- | --- |
-| Open previously cached application | Yes, while required cached assets remain available |
-| View basket and history | Yes |
-| Modify existing quantities and calculate estimates | Yes, using stored prices |
-| Search new products | Requires internet |
-| Retrieve prices or change city requiring new prices | Requires internet |
-
-Display offline status and retain the reference period of stored prices. Do not label cached prices as newly refreshed. Installation and storage availability depend on browser capabilities.
+- Load coverage and publication information before enabling shopping. Show loading,
+  use a bounded timeout and offer Retry. Distinguish connection loss from an
+  unavailable service when the app can determine the cause.
+- Pause shopping while disconnected. Retry in place when requested and when the
+  browser reports reconnection. Preserve basket contents while the app stays open
+  and avoid continuous polling. Use actual request outcomes to detect API failure
+  even when the device reports a connection.
+- On recovery, compare dataset versions. If the version changed, refresh prices for
+  the same products and city, preserve quantities and notify the shopper after
+  success. Keep old prices tied to their original city and period until refreshed.
+- Keep a failed search and its retry in the catalog. A failed city change preserves
+  the previous city, basket and prices. A failed photo uses the existing fallback.
+  Missing prices produce an incomplete estimate.
+- Allow ordinary HTTP caching for static assets, including lazy-loaded thumbnails
+  once viewed. Skip catalog-wide preloading and keep API results out of persistent
+  caches. Keep the SQLite file outside the public directory.
+- An offline launch with an installed service worker can show a small, branded
+  connection screen in the launch language, with Retry. Cache only the assets
+  needed for that screen in the service worker. A fresh browser can show its own
+  connection error.
+- Retire old Gofti offline caches on upgrade. Stop reading and writing the old
+  shopper records and leave them untouched. Deletion or export is a separate
+  decision. Keep new shopper state out of persistent browser storage and URLs.
 
 ## 4. Architecture and technology stack
 
@@ -152,7 +169,7 @@ GOFTI APP                          v
                         Preact PWA (browser)
                                    |
                                    v
-                        localStorage (user state)
+                        Active basket (app memory)
 ```
 
 The application must function with the last valid deployed SQLite snapshot while the ETL pipeline is stopped. Curated data remains available for future analysis or other applications. The data pipeline must not depend on Gofti App.
@@ -161,8 +178,8 @@ The application must function with the last valid deployed SQLite snapshot while
 | --- | --- |
 | Frontend | Preact, TypeScript, Vite, native CSS |
 | HTTP client | Native Fetch API |
-| Mobile web | PWA, service worker, web app manifest, Cache API |
-| Local persistence | localStorage |
+| Mobile web | PWA, manifest and minimal connection fallback service worker |
+| Shopper state | In-memory basket and preferences |
 | Backend | Python, FastAPI, Pydantic |
 | Database access | Python standard library `sqlite3` |
 | Published consultation database | SQLite, read-only at API runtime |
@@ -224,7 +241,7 @@ Implement a small read-only REST API using FastAPI and Pydantic. Use `sqlite3`, 
 | GET | `/api/v1/metadata` | Dataset version, period, publication date and source |
 | GET | `/health` | Service health |
 
-No POST, PUT, PATCH or DELETE endpoints for user baskets or history. User state stays on the device.
+V1 exposes a read-only price API. Price lookups can send city and stable product IDs. Quantities, basket totals and History stay with the shopper. V2 will keep user data in a separate writable database alongside the read-only price snapshot.
 
 ### 6.3 API-01: Product consultation
 
@@ -242,19 +259,29 @@ Product responses must expose the product ID, name, slug, category, unit, price 
 
 Use deterministic ordering across pages. Return an empty list for valid searches with no matches. Return consistent HTTP errors for invalid parameters, absent resources and internal failures; never leak sensitive implementation details. Document request and response schemas and errors through OpenAPI.
 
-**TBD / EF-06 integration:** support lookup of prices for stable product identifiers when changing city or reusing a basket. Agree on an ID-based filter or equivalent endpoint before implementing these features. Do not assume a particular route or query syntax has been approved.
+**TBD / EF-06 and EF-11 integration:** support lookup of prices for stable product identifiers when changing city or repricing after reconnection. EF-08 can reuse the lookup in V2. Agree on an ID-based filter or equivalent endpoint before implementing these features. Do not assume a particular route or query syntax has been approved.
 
 ## 7. Frontend and business rules
 
 ### 7.1 Application structure
 
-Use a Preact SPA with TypeScript, Vite, CSS and Fetch API. Use `useState`, `useReducer` where needed and Context for shared state. Keep UI components, estimation calculations, HTTP services and local persistence separate. No external state library is required.
+Use a Preact SPA with TypeScript, Vite, CSS and Fetch API. Use `useState`, `useReducer` where needed and Context for shared state. Keep UI components, estimation calculations, HTTP requests and shopper state separate. No external state library is required.
 
-### 7.2 Local persistence
+### 7.2 Basket lifetime and sharing
 
-Use versioned, structured localStorage records for selected city, active basket, saved estimates and preferences. Handle unavailable storage, read/write failures and malformed records without crashing. Clearing browser data removes the locally saved information. Do not send baskets or history to the server.
+Keep the basket, selected city and manual theme in the running app. In-app
+navigation, locale switches and in-place retries preserve the basket. A full
+reload or a new app instance starts a fresh basket. A phone may discard the
+running app while it is in the background.
 
-Saved estimates retain products, quantities, original prices and units, city, save date, reference period and total at the time of saving. Store sufficient original price/reference quantity information to display saved estimates independently of subsequent data publications. Historical estimates are snapshots, not references to mutable live prices.
+Format shared basket text in the current language and identify incomplete
+estimates, including when the text is read outside Gofti. Use the platform
+share sheet on request where available. Offer a copy-text fallback, with
+selectable text when clipboard access is unavailable.
+
+V2 saved estimates retain products, quantities, prices and units, city, save
+date, reference period and amounts across data publications. V1 shows the
+History preview and omits saving, details, deletion and reuse actions.
 
 ### 7.3 Business rules
 
@@ -266,7 +293,7 @@ Saved estimates retain products, quantities, original prices and units, city, sa
 | RM-04 | Use the latest published reference period for the selected city. Display the period. A missing price is unavailable, not zero. |
 | RM-05 | If any basket item lacks a price, mark the estimate incomplete. Never present the known subtotal as a complete total. |
 | RM-06 | City changes preserve products and quantities and refresh prices. On failure, identify prices not refreshed; never silently present old-city prices as new-city prices. |
-| RM-07 | Saved estimates are immutable except for explicit deletion. Reusing an estimate creates an active basket with currently available prices. |
+| RM-07 | V2 saved estimates are immutable except for explicit deletion. Reusing an estimate creates an active basket with currently available prices. |
 | RM-08 | Prices are statistical estimates, not guaranteed merchant prices. |
 
 Example arithmetic (synthetic test fixture only): a reference price of 12 MAD for 1 kg and a requested quantity of 0.5 kg gives a line cost of 6 MAD. Actual price representation, rounding boundaries and fractional unit rules must be finalized in the data/business contract.
@@ -299,7 +326,7 @@ Support layouts from 320 CSS pixels wide. Test Chrome on Android, Samsung Intern
 
 ### ENF-04: Security and privacy
 
-Use HTTPS in production. Validate inputs; parameterize SQL; open SQLite read-only; keep secrets outside source control; avoid sensitive error disclosures. Minimize user data collection. No account, server-side user state or basket transmission.
+Use HTTPS in production. Validate inputs; parameterize SQL; open SQLite read-only; keep secrets outside source control; avoid sensitive error disclosures. Minimize user data collection. V1 has no accounts, identifying cookies or server-side shopper state. The shopper explicitly initiates sharing through the device or clipboard.
 
 ### ENF-05: Maintainability
 
@@ -311,21 +338,23 @@ Prefer readable, focused modules, explicit names and small functions. Keep depen
 
 | Area | Checks |
 | --- | --- |
-| Frontend / Vitest | Estimation calculations, quantity validation, add/remove/clear basket, persistence and restoration, history snapshots, city changes and network failures. |
+| Frontend / Vitest | Estimation calculations, quantity validation, add/remove/clear basket, basket sharing and incomplete totals, city changes and connection recovery. |
 | Backend / Pytest | Routes, input validation, search, filters, pagination, price lookup, missing data and error handling. |
 | Data / dbt | Referential integrity, uniqueness, valid prices and units, missing values, duplicates and publication contract compliance. |
-| Mobile / Lighthouse, DevTools, devices | Startup, interaction, memory stability, transfer size, slow connectivity, installation and offline behavior. |
+| Mobile / Lighthouse, DevTools, devices | Startup, interaction, memory stability, transfer size, slow connectivity, online launch, the offline connection screen, worker upgrade and recovery. |
 
 ### 9.2 Acceptance matrix
 
-- [ ] **EF-01 to EF-03:** Select a covered city; search and filter products; show correct prices, units, periods and photograph or fallback.
-- [ ] **EF-04 to EF-06:** Add, remove and edit products, clear basket and change city; verify business rules, incomplete totals and persistence after reopening.
-- [ ] **EF-07 to EF-09:** Save, view, delete and reuse estimates; verify historical values remain unchanged; show HCP source and reference information.
-- [ ] **EF-10 to EF-11:** Install on a compatible browser; after caching, open offline and use basket, calculations and history.
-- [ ] **DATA-01 / API-01:** Publish a valid SQLite snapshot; verify API contract and operation independently of a running ETL pipeline; retain the last valid snapshot on publication failure.
-- [ ] **ENF-01 to ENF-05:** Essential tests pass; document performance and mobile compatibility checks; verify security and maintainability constraints.
+- [ ] **EF-01 to EF-03:** Select a covered city, search and filter products, and show correct prices, units, periods and photos or fallbacks.
+- [ ] **EF-04 to EF-06:** Verify basket edits, money rules and city changes. Language changes preserve the basket. A full reload starts fresh. Missing prices result in an incomplete estimate.
+- [ ] **EF-07 to EF-09:** Verify the History preview and the source and reference information. Saving and reuse are V2 acceptance checks.
+- [ ] **EF-10 to EF-11:** Launch installed Gofti online. Launch offline after installation and see the connection screen. Verify API failures, in-place retry with a filled basket, automatic recovery, changed-version repricing and retirement of older Gofti caches. Verify legacy shopper records remain untouched and new records are never written.
+- [ ] **EF-12:** Share a localized estimate on a supported device. Verify the copy-text fallback, including an incomplete estimate.
+- [ ] **DATA-01 / API-01:** Verify the read-only price API on a validated snapshot with ETL stopped and retain the last good snapshot on publication failure.
+- [ ] **ENF-01 to ENF-05:** Pass the automated checks and document real-device compatibility, performance and accessibility.
 
-The MVP is accepted jointly by the two project owners after the required behavior is demonstrated and open acceptance issues are resolved or explicitly approved.
+The two project owners accept the pilot together after reviewing the release
+evidence and resolving or explicitly accepting outstanding issues.
 
 ### 9.3 Deliverables
 
@@ -392,7 +421,7 @@ These items are intentionally unresolved in the source baseline. Resolve before 
 | --- | --- | --- |
 | Verify actual HCP monetary price data and coverage by city, product, unit and period | Data Engineer + Software Engineer | Production price integration |
 | Finalize SQLite DDL, stable identifiers, price and period representation, reference units | Both | Production data/API integration |
-| Finalize API schemas and stable-ID price lookup for EF-06 and EF-08 | Both | Dependent integration |
+| Finalize API schemas and stable-ID price lookup for EF-06 and EF-11 | Both | Dependent integration |
 | Define monetary rounding policy and unit/quantity precision | Both | Final calculation tests |
 | Define snapshot publication frequency, controlled replacement and recovery | Both | Production publication |
 | Select licensed real product photo sources and retain attribution | Software Engineer | Catalog image release |
@@ -400,4 +429,4 @@ These items are intentionally unresolved in the source baseline. Resolve before 
 | Select hosting provider | Both | Deployment |
 | Confirm performance targets with a production prototype | Software Engineer | Performance acceptance |
 
-The project owners retain responsibility for formal approval of v2.0. This file does not claim the data has been audited, the contracts finalized, the prototype benchmarked or the MVP implemented.
+The project owners retain responsibility for formal approval of the pilot baseline. This file does not claim the data has been audited, the contracts finalized, the prototype benchmarked or the MVP implemented.

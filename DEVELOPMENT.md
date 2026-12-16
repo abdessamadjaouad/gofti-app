@@ -5,6 +5,48 @@ the setup task to a coding agent. The [project plan](PROJECT_PLAN.md) tracks the
 work and the [specification](SPECIFICATION.md) defines the requirements. Read
 [AGENTS.md](AGENTS.md) before changing code.
 
+## Quick start
+
+New to the project? These are the only commands you need to see the app
+running. Install Git, Python, uv, Node.js and npm as described in
+[Prerequisites](#prerequisites). Run the setup block once, then one server
+per terminal.
+
+**1. Clone and install.** From the folder where you keep your projects:
+
+```sh
+git clone https://github.com/abdessamadjaouad/gofti-app.git
+cd gofti-app
+uv sync --project backend --locked
+npm --prefix frontend ci
+uv run --project backend --locked python backend/demo/create_snapshot.py
+```
+
+The last command builds the fictional demo database at
+`data/demo/gofti.sqlite`. Re-run it whenever you want a clean database.
+
+**2. Start the API.** Keep this terminal open.
+
+```sh
+GOFTI_SNAPSHOT="$PWD/data/demo/gofti.sqlite" uv run --project backend --locked uvicorn app.main:app --app-dir backend --reload
+```
+
+**3. Start the frontend.** In a second terminal, from the repository root.
+
+```sh
+npm --prefix frontend run dev
+```
+
+**4. Open the app.** [French](http://localhost:5173/fr/app/) ·
+[Arabic](http://localhost:5173/ar/app/) ·
+[public site](http://localhost:5173/)
+
+As a first check, pick **Casablanca**, search for **Carottes**, add half a kilo
+and expect **6,00 MAD**. Stop both servers with Ctrl+C when you finish.
+
+The sections below explain each step, add the PowerShell variant, and cover the
+built app, the release container, the automated checks, and phone testing.
+
 ## Prerequisites
 
 - Git to clone the repository.
@@ -29,8 +71,9 @@ inside the backend environment with `uv run --project backend --locked python -V
 
 ## Install dependencies and create the demo data
 
-Clone the project if you need a checkout. Run all subsequent commands from
-the repository root, which contains `backend/` and `frontend/`.
+The [quick start](#quick-start) covers the install. Run all commands from the
+repository root, which contains `backend/` and `frontend/`. If you need the
+checkout again:
 
 ```sh
 git clone https://github.com/abdessamadjaouad/gofti-app.git
@@ -75,9 +118,9 @@ From the repository root in a second terminal, start Vite.
 npm --prefix frontend run dev
 ```
 
-Open the [French app](http://127.0.0.1:5173/fr/app/) or the [Arabic app](http://127.0.0.1:5173/ar/app/). The [public site](http://127.0.0.1:5173/)
+Open the [French app](http://localhost:5173/fr/app/) or the [Arabic app](http://localhost:5173/ar/app/). The [public site](http://localhost:5173/)
 introduces Gofti and links to its data page. Each landing, data, and app page
-has a French and Arabic URL. The original URLs follow the saved language.
+has a French and Arabic URL. In V1 the locale comes from the URL and neutral URLs default to French.
 Vite proxies API requests to
 `127.0.0.1:8000`. Check [API health](http://127.0.0.1:8000/health) for
 `{"status":"ok"}` and use the [API docs](http://127.0.0.1:8000/docs) to inspect
@@ -85,20 +128,17 @@ the endpoints.
 
 As a browser check, search for **Carottes**, use **+**, then open **Panier**.
 Choose **Modifier**, enter **0,5**, and choose **Appliquer**. Expect **6,00 MAD**.
-Save the estimate, reload, and verify it in **Historique**. Use the same URL
-and browser when checking saved data. Stop the servers with Ctrl+C in each
-terminal when you finish.
-
 For that example, choose **Casablanca** first. Then change the city to **Rabat**
 from **Accueil** with the basket still filled. Expect **6,48 MAD** for the
-same quantity. Reusing the saved estimate should open an active basket at the
-Rabat price and preserve the original **6,00 MAD** in history.
+same quantity. Switch languages and check that the basket stays intact.
+Reload and check for a fresh basket. Stop the servers with Ctrl+C
+in each terminal when you finish.
 
-## Preview the built app and offline mode
+## Preview the built app and connection recovery
 
 Run the following from the repository root after creating the demo snapshot.
-FastAPI serves the API and static files together. Port 4173 keeps the installed
-service worker and local storage separate from the Vite development site.
+FastAPI serves the API and static files together. The separate origin on port
+4173 isolates the production preview worker from the Vite development site.
 
 ```sh
 npm --prefix frontend run build
@@ -106,10 +146,18 @@ GOFTI_WEB_DIST="$PWD/frontend/dist" GOFTI_SNAPSHOT="$PWD/data/demo/gofti.sqlite"
   uv run --project backend --locked uvicorn app.main:app --app-dir backend --port 4173
 ```
 
-Open [the production app preview](http://127.0.0.1:4173/app/), add a product, and save
-an estimate. After the initial online visit, go offline and reload. Check
-that the basket, its saved prices and history reopen. Search and price refresh
-require a connection. Browser storage belongs to each address and port.
+For V1 acceptance, open the [production app preview](http://127.0.0.1:4173/app/)
+and add a product. Disconnect, reconnect and use Retry in place if needed.
+Verify that quantities survive and that prices refresh if the dataset version
+changed. Repeat with the API unavailable while the browser is online. After
+the worker installs, an offline cold launch shows the connection screen.
+Check online standalone launch in French and Arabic on physical devices.
+
+For the upgrade rehearsal, seed an older Gofti build on a test origin with
+synthetic browser records and an active worker. Serve the new build at that
+same origin. Confirm that the updated worker retires the old Gofti caches,
+the records stay untouched, and the app can start fresh online. Wait for
+the browser's worker controller to change before reloading the app.
 
 ## Build the release container
 
@@ -139,8 +187,7 @@ To learn the code, start with `lineCents()` in [basket.ts](frontend/src/basket.t
 and its [half-kilo test](frontend/tests/basket.test.ts). Then follow the search
 from [Catalog.tsx](frontend/src/Catalog.tsx) to [api.ts](frontend/src/api.ts),
 [main.py](backend/app/main.py), and [database.py](backend/app/database.py).
-Finally, start at `save()` in [main.tsx](frontend/src/main.tsx) and follow the
-estimate into [storage.ts](frontend/src/storage.ts).
+Follow `add()` in [main.tsx](frontend/src/main.tsx) to see how an active basket changes.
 
 ```sh
 uv run --project backend --locked pytest backend/tests
@@ -150,8 +197,8 @@ npm --prefix frontend run build
 ```
 
 Pytest uses temporary synthetic snapshots. Vitest checks the API client,
-basket calculations, and browser storage logic. Vite builds static files under
-`frontend/dist/`. These commands can run with the development servers stopped.
+basket calculations, share text and worker lifecycle. Vite builds static files
+under `frontend/dist/`. These commands can run with the development servers stopped.
 The [GitHub Actions workflow](.github/workflows/checks.yml) runs the main checks
 on pushes and pull requests.
 
@@ -165,9 +212,11 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The browser test checks the public routes in both languages, text and controls
-at 320 CSS pixels, language switching inside a saved estimate, missing prices,
-and offline startup. Set `GOFTI_REVIEW_DIR` to save screenshots.
+The browser suite checks the public routes in both languages, 320 CSS pixel
+layouts, temporary basket state, History preview, simulated native sharing
+and copy fallback, missing prices, retry and repricing, and offline launch.
+Run the same-origin upgrade separately using the rehearsal above. Set
+`GOFTI_REVIEW_DIR` to save screenshots.
 
 Run the pinned RTL checker on each Arabic page and app view. A warning is a
 failure. Check the resulting mirror and annotated screenshots when reviewing
@@ -184,6 +233,39 @@ done
 
 Use the [glossary](docs/glossary.md) for app wording, and record open translation
 questions in the [native-speaker review](docs/translation-review.md).
+
+### Check startup transfer in Chromium
+
+With the built preview running, run this from the repository root.
+
+```sh
+node frontend/tests/browser-performance.mjs
+```
+
+The script opens a fresh context for each language with the same mobile
+viewport, CPU slowdown and network profile. It reports the startup bytes,
+LCP, CLS and a scripted interaction sample. It exits with a failure if the
+transfer or compressed JS and CSS exceed their budgets. Use the production
+build through FastAPI so the test includes HTTP compression. A separate
+browser run checks the service worker.
+
+### Test on a phone
+
+Use an HTTPS preview reachable by the phone for home-screen installation
+and sharing checks. Keep the synthetic snapshot for this rehearsal. Record
+the phone model, operating system, browser version, language and result.
+Use Chrome and Samsung Internet on Android and Safari on iOS.
+
+1. Open Gofti online in French or Arabic. Add it to the home screen and
+   open the icon. Gofti should open in the language used at installation.
+2. Pick Casablanca. Add half a kilo of demo carrots and check that the
+   estimate is 6,00 MAD. Switch languages and confirm the basket stays.
+3. Use the share button. Check the list and estimate in the system share
+   sheet, then cancel it and check that the basket remains.
+4. With the app open, turn on airplane mode, then reconnect. Confirm the
+   basket pauses and resumes with the same quantity. Use Retry if needed.
+5. Close the app and reopen from its icon while offline. Check for the
+   connection screen. Reconnect and retry. The fresh basket starts empty.
 
 ## Landing page imagery
 
@@ -210,7 +292,8 @@ source image.
 > current milestone in PROJECT_PLAN.md. Verify prerequisites, install from the
 > existing lockfiles, and generate the synthetic SQLite snapshot. Start the
 > API and frontend on loopback, verify API health, and check that half a kilo
-> of carrots shows 6,00 MAD and a saved estimate reappears after reload.
+> of carrots shows 6,00 MAD. Check the expected basket lifetime for the build
+> under test using the project plan.
 > Run the backend tests, frontend tests, type check, and build. Report the
 > app URL, which checks passed or failed, and whether the servers are still
 > running. Use the synthetic snapshot and keep setup changes local to this

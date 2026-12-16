@@ -5,14 +5,75 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.types import Message, Receive, Scope, Send
 
 from .database import SnapshotUnavailable, list_categories, list_cities, lookup_products, read_publication, search_products
 from .schemas import Category, City, Product, ProductLookup, Publication
 
+
+def accepts_gzip(accept_encoding: str) -> bool:
+    """Return whether Accept-Encoding gives gzip a positive quality. Parsing the
+    quality value matters because a client can explicitly refuse gzip with q=0."""
+    for part in accept_encoding.lower().split(","):
+        coding, _, params = part.partition(";")
+        if coding.strip() not in {"gzip", "x-gzip"}:
+            continue
+        quality = 1.0
+        for param in params.split(";"):
+            name, separator, value = param.partition("=")
+            if separator and name.strip() == "q":
+                try:
+                    quality = float(value.strip())
+                except ValueError:
+                    return False
+                break
+        return 0 < quality <= 1
+    return False
+
+
+class NegotiatedGZipMiddleware(GZipMiddleware):
+    """Use Starlette's gzip responder only when the client accepts gzip. Starlette
+    checks for the substring "gzip", so this wrapper also honors gzip;q=0."""
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Pass the negotiated encoding to Starlette and keep static validators safe."""
+        if scope["type"] != "http":
+            await super().__call__(scope, receive, send)
+            return
+
+        offered = ",".join(Headers(scope=scope).getlist("accept-encoding"))
+        use_gzip = accepts_gzip(offered)
+        # Starlette tests for a lowercase substring. Pass just the selected token
+        # so an uppercase offer works and a refused encoding stays off.
+        headers = [(name, value) for name, value in scope["headers"] if name.lower() != b"accept-encoding"]
+        headers.append((b"accept-encoding", b"gzip" if use_gzip else b"identity"))
+
+        async def validate_cache_headers(message: Message) -> None:
+            """Use weak validation across encodings and retain Vary on a 304."""
+            if message["type"] == "http.response.start":
+                response_headers = MutableHeaders(scope=message)
+                revalidating = message["status"] == 304
+                if revalidating:
+                    response_headers.add_vary_header("Accept-Encoding")
+                if response_headers.get("content-encoding") == "gzip" or (revalidating and use_gzip):
+                    etag = response_headers.get("etag")
+                    if etag and not etag.startswith("W/"):
+                        response_headers["etag"] = "W/" + etag
+            await send(message)
+
+        await super().__call__({**scope, "headers": headers}, receive, validate_cache_headers)
+
+
 app = FastAPI(title="Gofti", version="0.1.0")
+# Compress text and JSON responses of at least 500 bytes. Starlette adds Vary:
+# Accept-Encoding, skips already-compressed images/fonts and leaves range (206)
+# responses untouched, which keeps static caching and API semantics unchanged.
+app.add_middleware(NegotiatedGZipMiddleware, minimum_size=500)
 logger = logging.getLogger(__name__)
 
 

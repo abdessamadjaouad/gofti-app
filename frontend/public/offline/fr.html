@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr-MA" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8faf8">
+    <title>Gofti · Hors connexion</title>
+    <style>
+      :root {
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #17221b;
+        background: #f8faf8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+        background: radial-gradient(ellipse 120% 90% at 50% 0%, #d9efda 0%, #eaf4e9 42%, #f8faf8 100%);
+      }
+      main {
+        inline-size: min(100%, 26rem);
+        padding: clamp(1.5rem, 6vw, 2.25rem);
+        background: #fff;
+        border: 1px solid #dbe4dc;
+        border-radius: 1.25rem;
+        box-shadow: 0 1rem 2.5rem #14382414;
+      }
+      img { display: block; inline-size: 170px; block-size: auto; margin-block-end: 1.35rem; }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.6rem, 6vw, 2.1rem);
+        line-height: 1.15;
+        letter-spacing: -.025em;
+      }
+      p { margin: .75rem 0 0; color: #4d5d52; line-height: 1.55; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 2.75rem;
+        margin-block-start: 1.35rem;
+        padding: .65rem 1.25rem;
+        border-radius: 99rem;
+        background: #166534;
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      a:hover { background: #124d29; }
+      a:focus-visible { outline: 2px solid #166534; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/gofti-logo.svg" width="170" height="51" alt="Gofti">
+      <h1>Hors connexion</h1>
+      <p>Gofti a besoin d’une connexion pour charger les prix et le catalogue. Vérifiez votre connexion, puis réessayez.</p>
+      <a href="/fr/app/">Réessayer</a>
+    </main>
+  </body>
+</html>

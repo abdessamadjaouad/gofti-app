@@ -1,6 +1,6 @@
 {
   "landingTitle": "Gofti · Préparez le budget de vos courses",
-  "landingDescription": "Préparez vos courses avec Gofti. Composez votre panier, estimez son coût et retrouvez vos listes sur votre appareil.",
+  "landingDescription": "Préparez vos courses avec Gofti. Composez votre panier, estimez son coût et partagez votre liste.",
   "skip": "Aller au contenu",
   "brand": "Gofti, accueil",
   "siteNav": "Navigation du site",
@@ -24,8 +24,8 @@
   "findDescription": "Choisissez votre ville, cherchez un produit ou explorez les rayons du catalogue.",
   "estimate": "Estimez votre panier",
   "estimateDescription": "Ajustez les quantités et voyez le total évoluer. Gofti indique clairement les prix indisponibles.",
-  "retrieve": "Retrouvez vos estimations",
-  "retrieveDescription": "Enregistrez un panier sur votre appareil et réutilisez la liste lors de vos prochaines courses.",
+  "retrieve": "Partagez votre panier",
+  "retrieveDescription": "Envoyez votre liste ou copiez-la pour la garder avant de fermer Gofti.",
   "next": "La suite de Gofti",
   "pilot": "Le premier pilote se prépare à Casablanca.",
   "discoverSource": "Découvrir la source des données",

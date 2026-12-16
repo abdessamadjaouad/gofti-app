@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Product } from '../src/api'
-import { addProduct, lineCents, money, parseQuantity, quantityText, repriceBasket, snapshotEstimate, summarize, type Basket } from '../src/basket'
+import { addProduct, lineCents, money, parseQuantity, quantityText, repriceBasket, summarize, type Basket } from '../src/basket'
 
 const carrots: Product = {
   id: 1, name: 'Carottes', slug: 'carottes-demo', category: 'Légumes', unit: 'g',
@@ -48,20 +48,6 @@ it('RM-05 distinguishes a genuine zero from a missing price', () => {
   expect(summarize([known, { ...known, price_milli_mad: null }])).toEqual({ complete: false, subtotal: 600n })
 })
 
-it('RM-07 saves the original price, quantity, total and photo', () => {
-  const active = addProduct(basket, carrots)
-  const estimate = snapshotEstimate(active, '2026-12-07T10:00:00Z')
-  active.lines[0].price_milli_mad = 14000
-  active.lines[0].quantity = 500
-  active.lines[0].image_url = null
-  expect(estimate.basket.lines[0]).toMatchObject({
-    price_milli_mad: 12000,
-    quantity: 1000,
-    image_url: '/images/carottes-demo.webp',
-  })
-  expect(estimate.subtotalCents).toBe('1200')
-})
-
 it('RM-06 keeps quantities and distinguishes missing prices and changed units', () => {
   const active = addProduct(addProduct(addProduct(basket, carrots), { ...carrots, id: 2 }), { ...carrots, id: 3 })
   const rabat = { id: 2, name: 'Rabat', reference_year: 2025 }
@@ -70,7 +56,9 @@ it('RM-06 keeps quantities and distinguishes missing prices and changed units', 
     { ...carrots, id: 2, unit: 'piece', reference_period: 2025 },
   ])
   expect(result.city).toEqual(rabat)
+  expect(result.datasetVersion).toBe('new')
   expect(result.lines.map(line => line.quantity)).toEqual([1000, 1000, 1000])
   expect(result.lines.map(line => line.price_milli_mad)).toEqual([15000, null, null])
   expect(active.lines[0].price_milli_mad).toBe(12000)
+  expect(active.datasetVersion).toBeUndefined()
 })

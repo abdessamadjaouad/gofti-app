@@ -4,13 +4,13 @@ import { ChoicePicker } from './ChoicePicker'
 import { CityPicker } from './CityPicker'
 import { Icon } from './Icon'
 import { displayDate, localizedName, localizedSource, useCopy } from './locale'
-import type { Theme } from './storage'
 
+export type Theme = 'system' | 'light' | 'dark'
 type Section = 'about' | 'local'
 
-// The settings explain the current price source and expose only choices that
-// affect shopping or the data stored on this device.
-export function SettingsView({ theme, setTheme, city, cities, selectCity, publication, disableNetwork, busy, clearHistory }: {
+// The settings explain the current price source and expose session-only choices.
+// Theme and city live in App memory, so nothing here writes browser storage.
+export function SettingsView({ theme, setTheme, city, cities, selectCity, publication, disableNetwork, busy }: {
   theme: Theme
   setTheme: (theme: Theme) => void
   city?: City
@@ -19,7 +19,6 @@ export function SettingsView({ theme, setTheme, city, cities, selectCity, public
   publication?: Publication
   disableNetwork: boolean
   busy: boolean
-  clearHistory?: () => void
 }) {
   const { locale, t } = useCopy()
   const themeOptions = [
@@ -79,7 +78,6 @@ export function SettingsView({ theme, setTheme, city, cities, selectCity, public
       <section class="panel settings">
         <h2>{t('localData')}</h2>
         <p>{t('localDescription')}</p>
-        {clearHistory && <button class="text-button danger" disabled={busy} onClick={clearHistory}>{t('clearHistory')}</button>}
       </section>
     </>}
   </>
@@ -90,6 +88,7 @@ export function SettingsView({ theme, setTheme, city, cities, selectCity, public
       <h2>{t('preferences')}</h2>
       <ChoicePicker label={t('appearance')} title={t('chooseAppearance')} icon="gear"
         value={theme} options={themeOptions} disabled={busy} onChange={setTheme} />
+      <p class="source">{t('themeSession')}</p>
       {cities.length > 0 && <CityPicker city={city} cities={cities} disabled={disableNetwork} onChange={selectCity} />}
     </section>
     <section class="panel settings">

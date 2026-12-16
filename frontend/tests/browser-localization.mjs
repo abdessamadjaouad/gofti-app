@@ -123,7 +123,11 @@ async function checkPages(context) {
         if (name === 'catalogue') {
           const href = await page.locator('link[rel="manifest"]').getAttribute('href')
           const manifest = await page.request.get(new URL(href, page.url()).href)
-          assert.equal((await manifest.json()).short_name, locale === 'ar' ? 'قفتي' : 'Gofti')
+          const install = await manifest.json()
+          assert.equal(install.short_name, locale === 'ar' ? 'قفتي' : 'Gofti')
+          assert.equal(install.start_url, '/' + locale + '/app/')
+          assert.equal(install.display, 'standalone')
+          assert.equal(install.id, '/')
           const discover = page.getByRole('link', { name: locale === 'ar' ? 'تعرّف على قفتي' : 'Découvrir Gofti', exact: true })
           assert.equal(await discover.getAttribute('href'), '/' + locale + '/')
           assert(await discover.evaluate(link => link.previousElementSibling?.classList.contains('language-switch') &&
@@ -141,17 +145,28 @@ async function checkPages(context) {
   await page.getByRole('link', { name: 'العربية', exact: true }).click()
   await page.waitForURL('**/ar/donnees/#credits')
   await page.goto(origin + '/donnees/')
-  await page.waitForURL('**/ar/donnees/')
+  await page.waitForURL('**/fr/donnees/')
   await page.goto(origin + '/fr/')
   assert.equal(new URL(page.url()).pathname, '/fr/')
   await page.close()
 }
 
-// Exercise the populated app through visible controls, then check its cached shell.
+// Exercise the temporary basket, language switch, History preview and share fallback.
 async function checkBasket(context) {
   const page = await context.newPage()
   await page.setViewportSize({ width: 320, height: 800 })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined })
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new DOMException('Unavailable', 'NotAllowedError')) },
+    })
+  })
   await page.goto(origin + '/ar/app/')
+  await page.evaluate(() => {
+    localStorage.setItem('gofti.locale', 'ar')
+    localStorage.setItem('gofti.household.v1', JSON.stringify({ version: 1, cityId: 2, basket: null, history: [], theme: 'dark' }))
+  })
+  const legacyRecords = await page.evaluate(() => ({ ...localStorage }))
   await page.getByRole('button', { name: /المدينة/ }).click()
   await page.getByRole('button', { name: 'الدار البيضاء', exact: true }).click()
   const search = page.getByRole('searchbox')
@@ -168,7 +183,6 @@ async function checkBasket(context) {
   await page.getByRole('button', { name: 'تطبيق' }).click()
   const total = page.locator('main .total strong')
   await total.getByText('6,00 د.م.').waitFor()
-  await page.getByRole('button', { name: 'حفظ التقدير' }).click()
   await page.getByRole('button', { name: 'إفراغ السلة' }).click()
   await page.getByRole('dialog', { name: /إفراغ السلة/ }).waitFor()
   await page.keyboard.press('Escape')
@@ -176,44 +190,54 @@ async function checkBasket(context) {
   assert.equal(await page.getByRole('button', { name: 'إفراغ السلة' }).evaluate(element => document.activeElement === element), true)
   await checkFit(page)
   await capture(page, 'ar-basket-320')
-  await page.getByRole('navigation').getByRole('link', { name: 'السجل', exact: true }).click()
-  await page.locator('.estimate-card').first().click()
-  await page.getByRole('heading', { name: 'الدار البيضاء' }).waitFor()
+  await page.getByRole('button', { name: /مشاركة السلة/ }).click()
+  const share = page.getByRole('dialog')
+  await share.getByRole('textbox').waitFor()
+  assert.match(await share.getByRole('textbox').inputValue(), /الدار البيضاء[\s\S]*الجزر[\s\S]*6,00/)
+  await share.getByRole('button', { name: /نسخ/ }).click()
+  assert.equal(await share.getByRole('textbox').evaluate(field => field.selectionEnd > field.selectionStart), true)
+  checkArabic(await page.evaluate(shopperCopy))
+  await checkFit(page)
+  await page.keyboard.press('Escape')
+  await share.waitFor({ state: 'hidden' })
+  assert.equal(await page.getByRole('button', { name: /مشاركة السلة/ }).evaluate(button => button === document.activeElement), true)
+
   await page.getByRole('link', { name: 'Français', exact: true }).click()
-  await page.waitForURL('**/fr/app/#historique')
-  await page.getByRole('heading', { name: 'Casablanca' }).waitFor()
-  await page.locator('main .total strong').getByText('6,00 MAD').waitFor()
+  await page.waitForURL('**/fr/app/#panier')
+  await total.getByText('6,00 MAD').waitFor()
   await checkFit(page)
   await page.goBack()
-  await page.waitForURL('**/ar/app/#historique')
-  await page.getByRole('heading', { name: 'الدار البيضاء' }).waitFor()
+  await page.waitForURL('**/ar/app/#panier')
+  await total.getByText('6,00 د.م.').waitFor()
   checkArabic(await page.evaluate(shopperCopy))
-  await page.getByRole('navigation').getByRole('link', { name: 'المزيد', exact: true }).click()
-  await page.getByRole('button', { name: /المظهر/ }).click()
-  await page.getByRole('button', { name: 'داكن', exact: true }).click()
-  await page.locator('html[data-theme="dark"]').waitFor()
-  assert.equal(await page.locator('header img').getAttribute('src'), '/gofti-logo-ar-dark.svg')
-  await page.getByRole('button', { name: /حول قفتي/ }).click()
-  await page.getByRole('heading', { name: 'حول قفتي' }).waitFor()
-  checkArabic(await page.evaluate(shopperCopy))
-  await checkFit(page)
-  await page.getByRole('button', { name: 'العودة إلى الإعدادات' }).click()
-  await page.getByRole('button', { name: /التثبيت والبيانات/ }).click()
-  await page.getByRole('heading', { name: 'التثبيت والبيانات المحلية' }).waitFor()
+
+  await page.getByRole('navigation').getByRole('link', { name: 'السجل', exact: true }).click()
+  await page.getByRole('heading', { name: 'السجل', exact: true }).waitFor()
+  await page.getByText('متاح قريبًا', { exact: true }).waitFor()
   checkArabic(await page.evaluate(shopperCopy))
   await page.getByRole('link', { name: 'Français', exact: true }).click()
-  await page.getByRole('heading', { name: 'Installation et données locales' }).waitFor()
-  await page.getByRole('link', { name: 'العربية', exact: true }).click()
-  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
-  await context.setOffline(true)
-  await page.goto(origin + '/#historique')
-  await page.waitForURL('**/ar/app/#historique')
-  await page.locator('.estimate-card').first().click()
-  await page.locator('main .total strong').getByText('6,00 د.م.').waitFor()
-  await page.waitForFunction(() => document.querySelector('header img')?.naturalWidth > 0)
-  checkArabic(await page.evaluate(shopperCopy))
+  await page.waitForURL('**/fr/app/#historique')
+  await page.getByRole('heading', { name: 'Historique', exact: true }).waitFor()
+  await checkFit(page)
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Plus', exact: true }).click()
+  await page.getByRole('button', { name: /Apparence/ }).click()
+  await page.getByRole('button', { name: 'Sombre', exact: true }).click()
+  await page.locator('html[data-theme="dark"]').waitFor()
+  await page.getByRole('button', { name: /À propos/ }).click()
+  await page.getByRole('heading', { name: 'À propos de Gofti' }).waitFor()
+  await checkFit(page)
+  await page.getByRole('button', { name: 'Retour aux réglages' }).click()
+  await page.getByRole('button', { name: /Installation/ }).click()
+  await page.getByRole('heading', { name: /Install/ }).first().waitFor()
+  await page.getByRole('navigation').getByRole('link', { name: 'Panier', exact: true }).click()
+  await total.getByText('6,00 MAD').waitFor()
+  page.on('dialog', dialog => dialog.accept())
+  await page.reload()
+  await page.getByText('Votre panier est vide.', { exact: true }).waitFor()
+  await page.locator('html[data-theme="light"]').waitFor()
+  assert.deepEqual(await page.evaluate(() => ({ ...localStorage })), legacyRecords)
   await page.close()
-  await context.setOffline(false)
 }
 
 // A missing price must leave the basket incomplete, even when a product can be added.
@@ -238,14 +262,227 @@ async function checkMissingPrice(context) {
   await page.close()
 }
 
+// Use the Casablanca fixture explicitly because the multi-city demo starts
+// at the first available city.
+async function selectCasablanca(page) {
+  await page.getByRole('button', { name: /^Ville / }).click()
+  await page.getByRole('button', { name: 'Casablanca', exact: true }).click()
+}
+
+// Model the pilot by serving only Casablanca from the synthetic multi-city snapshot.
+async function checkSoleCity(context) {
+  const page = await context.newPage()
+  await page.route('**/api/v1/cities', async route => {
+    const response = await route.fetch()
+    const cities = await response.json()
+    await route.fulfill({ response, json: cities.filter(city => city.name === 'Casablanca') })
+  })
+  await page.goto(origin + '/fr/app/')
+  await page.getByRole('button', { name: /^Ville .*Casablanca/ }).waitFor()
+  await page.locator('.products .product').first().waitFor()
+  await page.close()
+}
+
+// Recover from a server error and a real browser offline event without remounting
+// the basket. A synthetic publication update changes 0.5 kg from 6 to 7 MAD.
+async function checkRecovery(context) {
+  const page = await context.newPage()
+  await page.setViewportSize({ width: 320, height: 800 })
+  let startupFailure = true
+  let newDataset = false
+  await page.route('**/api/v1/metadata', async route => {
+    if (startupFailure) return route.fulfill({ status: 503, json: { detail: 'Synthetic service failure' } })
+    if (!newDataset) return route.continue()
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...await response.json(), dataset_version: 'demo-reconnect' } })
+  })
+  await page.route('**/api/v1/products/lookup?*', async route => {
+    const response = await route.fetch()
+    const body = await response.json()
+    if (!newDataset) return route.fulfill({ response })
+    await route.fulfill({ response, json: {
+      ...body,
+      publication: { ...body.publication, dataset_version: 'demo-reconnect' },
+      products: body.products.map(product => ({
+        ...product, price_milli_mad: product.id === 1 ? 14000 : product.price_milli_mad,
+      })),
+    } })
+  })
+  await page.goto(origin + '/fr/app/')
+  const retry = page.getByRole('button', { name: 'Réessayer', exact: true })
+  await retry.waitFor()
+  await page.getByText(/Le service est momentanément indisponible/).waitFor()
+  assert.equal(await page.getByRole('searchbox').isVisible(), false)
+  startupFailure = false
+  await retry.click()
+  await selectCasablanca(page)
+  await page.getByRole('searchbox').fill('Muscates')
+  await page.getByRole('button', { name: 'Ajouter Carottes — Muscates', exact: true }).click()
+  await page.getByRole('link', { name: 'Voir mon panier', exact: true }).click()
+  await page.getByRole('button', { name: /Modifier la quantité/ }).click()
+  await page.getByRole('textbox', { name: /Quantité/ }).fill('0,5')
+  await page.getByRole('button', { name: 'Appliquer' }).click()
+  const total = page.locator('main .total strong')
+  await total.getByText('6,00 MAD').waitFor()
+  await context.setOffline(true)
+  await retry.waitFor()
+  await page.getByText(/^Hors connexion\./).waitFor()
+  assert.equal(await total.isVisible(), false)
+  await checkFit(page)
+  const failed = page.waitForEvent('requestfailed', request => new URL(request.url()).pathname === '/api/v1/metadata')
+  await retry.click()
+  await failed
+  await retry.waitFor()
+  assert.equal(await total.isVisible(), false)
+  // A phone can reconnect to Wi-Fi while Gofti is still unreachable. Keep
+  // the shopper's basket paused even when the browser reports being online.
+  startupFailure = true
+  await context.setOffline(false)
+  await page.getByText(/Le service est momentanément indisponible/).waitFor()
+  assert.equal(await total.isVisible(), false)
+  await context.setOffline(true)
+  await page.getByText(/^Hors connexion\./).waitFor()
+  startupFailure = false
+  newDataset = true
+  await context.setOffline(false)
+  await total.getByText('7,00 MAD').waitFor()
+  await page.getByText('0,5 kg', { exact: true }).waitFor()
+  await page.getByText('Les prix de votre panier ont été mis à jour.').waitFor()
+  await page.close()
+}
+
+// Wi-Fi can stay connected while an API request stalls without an HTTP response.
+async function checkStartupTimeout(context) {
+  const page = await context.newPage()
+  let release
+  const stalled = new Promise(resolve => { release = resolve })
+  await page.route('**/api/v1/metadata', async route => {
+    await stalled
+    await route.continue().catch(() => {})
+  })
+  try {
+    await page.goto(origin + '/fr/app/')
+    const retry = page.getByRole('button', { name: 'Réessayer', exact: true })
+    await retry.waitFor({ timeout: 20_000 })
+    assert.equal(await page.getByRole('searchbox').isVisible(), false)
+    release()
+    await retry.click()
+    await page.getByRole('searchbox').waitFor()
+  } finally {
+    release()
+    await page.close()
+  }
+}
+
+// A failed city lookup cannot change the city on an existing estimate. Other
+// catalog failures keep their own retry and photo fallback.
+async function checkCatalogFailures(context) {
+  const page = await context.newPage()
+  let searchFails = true
+  await page.route('**/api/v1/products?*', route => {
+    if (searchFails && new URL(route.request().url()).searchParams.get('q') === 'Muscates') {
+      return route.fulfill({ status: 503, json: { detail: 'Synthetic search failure' } })
+    }
+    return route.continue()
+  })
+  await page.route('**/api/v1/products/lookup?*', route =>
+    route.fulfill({ status: 503, json: { detail: 'Synthetic city lookup failure' } }))
+  await page.route('**/images/carottes-demo.webp', route => route.abort())
+  await page.goto(origin + '/fr/app/')
+  await selectCasablanca(page)
+  const search = page.getByRole('searchbox')
+  await search.fill('Muscates')
+  const retry = page.getByRole('button', { name: 'Réessayer', exact: true })
+  await retry.waitFor()
+  assert.equal(await search.isVisible(), true)
+  searchFails = false
+  await retry.click()
+  const carrot = page.locator('.product').filter({ hasText: 'Carottes — Muscates' })
+  await carrot.locator('.fallback').waitFor()
+  await carrot.getByRole('button', { name: 'Ajouter Carottes — Muscates', exact: true }).click()
+  await page.getByRole('button', { name: /^Ville .*Casablanca/ }).click()
+  await page.getByRole('button', { name: 'Rabat', exact: true }).click()
+  await page.getByText(/Impossible d’actualiser les prix/).waitFor()
+  await page.getByRole('button', { name: /^Ville .*Casablanca/ }).waitFor()
+  await page.getByRole('link', { name: 'Voir mon panier', exact: true }).click()
+  await page.locator('main .total strong').getByText('12,00 MAD').waitFor()
+  await page.close()
+}
+
+// Only the localized connection page should reopen offline under the worker.
+async function checkOfflineLaunch(context) {
+  for (const locale of ['fr', 'ar']) {
+    const appUrl = origin + '/' + locale + '/app/'
+    const setup = await context.newPage()
+    await setup.goto(appUrl)
+    await setup.locator('.products .product').first().waitFor()
+    await setup.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await setup.close()
+    await context.setOffline(true)
+    const page = await context.newPage()
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto(appUrl)
+    const retry = page.getByRole('link', { name: locale === 'ar' ? 'إعادة المحاولة' : 'Réessayer', exact: true })
+    await retry.waitFor()
+    assert.equal(await page.locator('html').getAttribute('dir'), locale === 'ar' ? 'rtl' : 'ltr')
+    await page.getByRole('heading', { name: locale === 'ar' ? 'لا يوجد اتصال بالإنترنت' : 'Hors connexion' }).waitFor()
+    await page.waitForFunction(() => document.querySelector('main img')?.naturalWidth > 0)
+    assert.equal(await page.getByRole('searchbox').count(), 0)
+    assert.equal(await page.locator('.products .product').count(), 0)
+    await checkFit(page)
+    await capture(page, locale + '-connection-320')
+    await context.setOffline(false)
+    await retry.click()
+    await page.locator('.products .product').first().waitFor()
+    await page.close()
+  }
+}
+
+// Stub only the OS boundary. Gofti still creates the actual localized share text.
+async function checkNativeShare(context) {
+  const page = await context.newPage()
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', {
+      value: async payload => {
+        window.goftiSharePayload = payload
+        if (window.goftiCancelShare) throw new DOMException('Dismissed', 'AbortError')
+      },
+    })
+  })
+  await page.goto(origin + '/fr/app/')
+  await selectCasablanca(page)
+  await page.getByRole('searchbox').fill('Muscates')
+  await page.getByRole('button', { name: 'Ajouter Carottes — Muscates', exact: true }).click()
+  await page.getByRole('link', { name: 'Voir mon panier', exact: true }).click()
+  const share = page.getByRole('button', { name: 'Partager le panier', exact: true })
+  await share.click()
+  const payload = await page.evaluate(() => window.goftiSharePayload)
+  assert.match(payload.text, /Casablanca[\s\S]*Carottes[\s\S]*12,00\sMAD/)
+  await page.evaluate(() => {
+    window.goftiSharePayload = null
+    window.goftiCancelShare = true
+  })
+  await share.click()
+  await page.waitForFunction(() => Boolean(window.goftiSharePayload))
+  assert.equal(await page.getByRole('dialog').isVisible(), false)
+  await page.locator('main .total strong').getByText('12,00 MAD').waitFor()
+  await page.close()
+}
+
 const browser = await chromium.launch()
 try {
-  const context = await browser.newContext()
+  const context = await browser.newContext({ colorScheme: 'light' })
   await checkPages(context)
   await checkBasket(context)
-  const missingPrice = await browser.newContext({ serviceWorkers: 'block' })
-  await checkMissingPrice(missingPrice)
-  console.log('Browser acceptance passed for both languages, Arabic copy, header links, category filtering, 320px controls, switching, history, offline startup and missing prices.')
+  await checkOfflineLaunch(context)
+  const apiScenarios = await browser.newContext({ serviceWorkers: 'block' })
+  await checkSoleCity(apiScenarios)
+  await checkMissingPrice(apiScenarios)
+  await checkRecovery(apiScenarios)
+  await checkStartupTimeout(apiScenarios)
+  await checkCatalogFailures(apiScenarios)
+  await checkNativeShare(apiScenarios)
+  console.log('Browser acceptance passed for bilingual routes, 320px layouts, session state, share fallback, connection recovery and missing prices.')
 } finally {
   await browser.close()
 }

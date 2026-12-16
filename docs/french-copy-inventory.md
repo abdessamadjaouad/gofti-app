@@ -1,5 +1,7 @@
 # French copy inventory
 
+This inventory records the pre-change demo. Follow the [V1 specification](../SPECIFICATION.md) when replacing copy about saved history, local storage and offline shopping.
+
 This audit covers current text served to shoppers through the website and app, including strings delivered by the API or database. Repeated HTML text is listed where it occurs. HTML text split by markup appears as adjacent fragments. Values in braces below are dynamic fields.
 
 ## Public HTML and app entry

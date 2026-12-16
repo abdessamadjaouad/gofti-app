@@ -8,11 +8,14 @@ interface DetailsProps {
   subtotal: bigint
   complete: boolean
   lineActions?: (line: BasketLine) => ComponentChildren
+  showPrices?: boolean
 }
 
-// The active basket and saved estimates share the same visual details.
-// The caller supplies the total so history can show the amount stored at save time.
-export function BasketDetails({ basket, subtotal, complete, lineActions }: DetailsProps) {
+// Render the shared basket lines, missing-price notices and total. The caller still
+// supplies the total and line actions so future views can reuse the same formatting.
+// While the connection is paused, showPrices hides estimates so old prices are never
+// presented as current until recovery has repriced the basket.
+export function BasketDetails({ basket, subtotal, complete, lineActions, showPrices = true }: DetailsProps) {
   const { locale, t } = useCopy()
   return <>
     <ul>
@@ -25,7 +28,7 @@ export function BasketDetails({ basket, subtotal, complete, lineActions }: Detai
             <div class="product-copy">
               <div class="row">
                 <strong>{name}</strong>
-                {cents === null ? <span class="missing">{t('missingPrice')}</span> : <strong><bdi>{money(cents, locale)}</bdi></strong>}
+                {showPrices && (cents === null ? <span class="missing">{t('missingPrice')}</span> : <strong><bdi>{money(cents, locale)}</bdi></strong>)}
               </div>
               <small><bdi>{quantityText(line.quantity, line.unit)} {displayUnit(line.unit, locale)}</bdi></small>
             </div>
@@ -34,10 +37,10 @@ export function BasketDetails({ basket, subtotal, complete, lineActions }: Detai
         </li>
       })}
     </ul>
-    {!complete && <p class="notice">{t('incomplete')}</p>}
-    <div class="total">
+    {showPrices && !complete && <p class="notice">{t('incomplete')}</p>}
+    {showPrices && <div class="total">
       <span>{complete ? t('estimated') : t('subtotal')}</span>
       <strong><bdi>{money(subtotal, locale)}</bdi></strong>
-    </div>
+    </div>}
   </>
 }

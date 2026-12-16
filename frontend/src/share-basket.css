@@ -1,0 +1,52 @@
+/* Use logical properties so the share dialog mirrors with the Arabic app. */
+
+.share-basket-button {
+  inline-size: 100%;
+  margin-block-start: .65rem;
+  overflow-wrap: anywhere;
+}
+
+.share-basket-dialog {
+  background: var(--surface);
+  color: inherit;
+  padding: 1rem;
+}
+
+.share-basket-hint {
+  color: var(--muted);
+  margin-block: .5rem 0;
+  overflow-wrap: anywhere;
+}
+
+/* Mirrors .edit-label in style.css so form labels look the same in dialogs. */
+.share-basket-field {
+  display: grid;
+  gap: .4rem;
+  margin-block-start: .85rem;
+}
+
+.share-basket-text {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 7rem;
+  max-block-size: 40dvh;
+  resize: vertical;
+  border: 1px solid #87968a;
+  border-radius: .45rem;
+  padding: .65rem;
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+  user-select: text;
+}
+
+.share-basket-status {
+  color: var(--muted);
+  margin-block: .65rem 0;
+  min-block-size: 1.55em;
+  overflow-wrap: anywhere;
+}
+
+.share-basket-actions {
+  margin-block-start: .85rem;
+}

@@ -50,7 +50,11 @@ for (const [key, suffix] of Object.entries(suffixes)) {
   }
 }
 
+// Each localized shortcut opens its own app route while retaining the shared
+// manifest id. The root manifest keeps /app/ for older root-installed shortcuts.
 for (const [language, { lang, dir }] of Object.entries(languages)) {
   const { appTitle, brandName } = JSON.parse(await readFile(new URL('src/locales/' + language + '.json', root), 'utf8'))
-  await save(`public/${language}/app/manifest.webmanifest`, JSON.stringify({ ...manifest, lang, dir, name: appTitle, short_name: brandName }, null, 2) + '\n')
+  await save(`public/${language}/app/manifest.webmanifest`, JSON.stringify({
+    ...manifest, lang, dir, name: appTitle, short_name: brandName, start_url: `/${language}/app/`,
+  }, null, 2) + '\n')
 }

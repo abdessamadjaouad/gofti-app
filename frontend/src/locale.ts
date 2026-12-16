@@ -8,7 +8,6 @@ export type Locale = 'fr' | 'ar'
 export type Message = keyof typeof fr
 const messages: Record<Locale, Record<Message, string>> = { fr, ar }
 export const LocaleContext = createContext<Locale>('fr')
-export const localePreference = 'gofti.locale'
 export const localeTag = { fr: 'fr-MA', ar: 'ar-MA' } as const
 const formatLocale = { fr: 'fr-FR', ar: 'ar-MA-u-ca-gregory-nu-latn' } as const
 const dateFormats = {
@@ -69,7 +68,7 @@ export function productCount(locale: Locale, count: number, additional = false) 
 }
 
 // Match old demo names as well as IDs, so an unrelated product with the same
-// ID never receives the wrong legacy label when viewed offline.
+// ID never receives the wrong legacy label when the API lacks an Arabic name.
 export function localizedName(locale: Locale, item: { name: string; name_ar?: string | null; id?: number }, kind?: 'city' | 'product') {
   if (locale === 'fr') return item.name
   if (item.name_ar) return item.name_ar
@@ -79,7 +78,7 @@ export function localizedName(locale: Locale, item: { name: string; name_ar?: st
   return translate(locale, 'unknownLabel')
 }
 
-// Keep original provenance in storage and translate the known demo label.
+// Keep original provenance alongside the localized label for known demo wording.
 export function localizedSource(locale: Locale, source: string, sourceAr?: string | null) {
   if (locale === 'fr') return source
   if (sourceAr) return sourceAr

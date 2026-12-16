@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar-MA" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8faf8">
+    <title>قفتي · دون اتصال</title>
+    <style>
+      :root {
+        font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+        color: #17221b;
+        background: #f8faf8;
+        line-height: 1.55;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+        background: radial-gradient(ellipse 120% 90% at 50% 0%, #d9efda 0%, #eaf4e9 42%, #f8faf8 100%);
+      }
+      main {
+        inline-size: min(100%, 26rem);
+        padding: clamp(1.5rem, 6vw, 2.25rem);
+        background: #fff;
+        border: 1px solid #dbe4dc;
+        border-radius: 1.25rem;
+        box-shadow: 0 1rem 2.5rem #14382414;
+      }
+      img { display: block; inline-size: 144px; block-size: auto; margin-block-end: 1.35rem; }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.6rem, 6vw, 2.1rem);
+        line-height: 1.35;
+        letter-spacing: normal;
+      }
+      p { margin: .75rem 0 0; color: #4d5d52; line-height: 1.7; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 2.75rem;
+        margin-block-start: 1.35rem;
+        padding: .65rem 1.25rem;
+        border-radius: 99rem;
+        background: #166534;
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      a:hover { background: #124d29; }
+      a:focus-visible { outline: 2px solid #166534; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/gofti-logo-ar.svg" width="144" height="51" alt="قفتي">
+      <h1>لا يوجد اتصال بالإنترنت</h1>
+      <p>يحتاج قفتي إلى اتصال بالإنترنت لتحميل الأسعار والمنتجات. تحقّق من اتصالك ثم أعد المحاولة.</p>
+      <a href="/ar/app/">إعادة المحاولة</a>
+    </main>
+  </body>
+</html>
